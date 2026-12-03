@@ -40,8 +40,8 @@ export default function FaqPage() {
               <p className="font-black">Đang cân nhắc tham gia?</p>
               <p className="mt-2 text-body-sm leading-relaxed text-ink-soft">Chọn luồng phù hợp để xem thông tin pilot.</p>
               <div className="mt-4 grid gap-2">
-                <Link to="/?pilot=employer#pilot" className="inline-flex min-h-11 items-center gap-2 text-body-sm font-black underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Employer <ArrowRight size={16} aria-hidden="true" /></Link>
-                <Link to="/?pilot=worker#pilot" className="inline-flex min-h-11 items-center gap-2 text-body-sm font-black underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Worker <ArrowRight size={16} aria-hidden="true" /></Link>
+                <Link to="/employers" className="inline-flex min-h-11 items-center gap-2 text-body-sm font-black underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Employer <ArrowRight size={16} aria-hidden="true" /></Link>
+                <Link to="/workers" className="inline-flex min-h-11 items-center gap-2 text-body-sm font-black underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Worker <ArrowRight size={16} aria-hidden="true" /></Link>
               </div>
             </div>
           </aside>
@@ -77,7 +77,7 @@ export default function FaqPage() {
 
       <section className="bg-brand-yellow py-14">
         <Container className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
-          <div><p className="text-body-xs font-black uppercase">Còn câu hỏi?</p><h2 className="mt-2 font-display text-title-sub font-black">Tìm hiểu thêm về JobFree.</h2><nav aria-label="Thông tin liên quan" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-body-sm font-bold"><Link to="/pricing" className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Cấu trúc chi phí</Link><Link to="/job-categories" className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Loại công việc</Link><Link to="/how-it-works" className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Cách hoạt động</Link></nav></div>
+          <div><p className="text-body-xs font-black uppercase">Còn câu hỏi?</p><h2 className="mt-2 font-display text-title-sub font-black">Tìm hiểu thêm về JobFree.</h2><nav aria-label="Thông tin liên quan" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-body-sm font-bold"><Link to="/pricing" className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Cấu trúc chi phí</Link><Link to="/services" className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Loại công việc</Link><Link to="/how-it-works" className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Cách hoạt động</Link></nav></div>
           <Link to="/contact" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-2 border-ink bg-ink px-6 py-3 text-body-sm font-black text-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">Liên hệ JobFree <ArrowRight size={18} aria-hidden="true" /></Link>
         </Container>
       </section>

@@ -9,7 +9,7 @@ interface MainLayoutProps {
 
 export default function MainLayout({ children }: MainLayoutProps) {
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-cream font-sans text-ink">
+    <div className="jobfree-public flex min-h-dvh flex-col bg-surface-cream text-ink">
       <Header />
       <main className="w-full flex-1 overflow-hidden">
         {children ?? <Outlet />}

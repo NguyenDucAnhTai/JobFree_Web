@@ -3,7 +3,8 @@ export type BlogTopic =
   | "employer"
   | "worker"
   | "flexible-work"
-  | "product";
+  | "product"
+  | "events";
 
 export type BlogSection = {
   heading?: string;
@@ -19,6 +20,7 @@ export type BlogArticle = {
   topic: BlogTopic;
   topicLabel: string;
   featured?: boolean;
+  cover?: { file: string; alt: string };
   sections: readonly BlogSection[];
   relatedSlugs?: readonly string[];
 };
@@ -29,9 +31,10 @@ export const blogTopics: readonly { id: BlogTopic; label: string }[] = [
   { id: "worker", label: "Worker" },
   { id: "flexible-work", label: "Công việc linh hoạt" },
   { id: "product", label: "Sản phẩm" },
+  { id: "events", label: "Sự kiện" },
 ];
 
-export const blogArticles = [
+export const blogArticles: readonly BlogArticle[] = [
   {
     slug: "mo-ta-ca-lam-ro-rang",
     title: "Một ca làm rõ ràng bắt đầu từ sáu thông tin",
@@ -40,6 +43,7 @@ export const blogArticles = [
     topic: "employer",
     topicLabel: "Dành cho Employer",
     featured: true,
+    cover: { file: "shift-brief", alt: "Một người chuẩn bị công việc bên quầy phục vụ" },
     sections: [
       {
         heading: "Mô tả nhiệm vụ bằng hành động cụ thể",
@@ -72,6 +76,7 @@ export const blogArticles = [
   },
   {
     slug: "worker-can-kiem-tra-gi-truoc-khi-nhan-ca",
+    cover: { file: "worker-checklist", alt: "Người lao động rà soát danh sách cần chuẩn bị trước ca" },
     title: "Worker nên xem gì trước khi xác nhận một ca?",
     description:
       "Một lượt rà soát ngắn giúp bạn hiểu công việc, lịch trình và những điều cần chuẩn bị trước khi quyết định.",
@@ -234,7 +239,7 @@ export const blogArticles = [
     ],
     relatedSlugs: ["matching-khong-phai-xac-nhan-ca", "worker-can-kiem-tra-gi-truoc-khi-nhan-ca"],
   },
-] satisfies readonly BlogArticle[];
+];
 
 export function findBlogArticle(slug: string | undefined): BlogArticle | undefined {
   return blogArticles.find((article) => article.slug === slug);

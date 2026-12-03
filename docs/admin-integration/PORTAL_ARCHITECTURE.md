@@ -21,3 +21,17 @@ Keep existing URLs working through explicit redirects or compatibility routes af
 ## Scalability
 
 Backend defines three fixed roles and a capability vocabulary. Add future roles by server-owned grants and capability checks, not scattered role strings or FE defaults. Unknown role/capability, missing context or failed lookup denies privileged access. Resource scope is a separate policy input and must be enforced per endpoint, not inferred from portal membership.
+
+## P00-02 R1 multi-role and permission discovery
+
+The target permission source is AUTH-002 (`GET /v1/internal/session-context`) after Supabase authentication. Its contract returns role and capability arrays. The audited Backend source commit has no corresponding route/DTO/service, so both Shared Admin and Staff portal entry remain contract targets rather than implementation-ready authentication behavior. Keep current FE role mismatches visible; do not map `CUSTOMER_SUPPORT` to `staff` without approval.
+
+The Backend model/repository can represent and return multiple roles, but cross-portal assignment policy and portal selection are unresolved. Do not choose the first role or prioritize a role by privilege. Product Owner must decide whether a user with both Admin and Staff roles may enter both portals and how they select one. Capabilities returned by AUTH-002 drive navigation and action visibility; backend route checks and resource-level authorization remain the security boundary.
+
+## P00-02 R2 baseline refresh
+
+R2 fetched `origin/develop`; it remains equal to local `develop` at `dfd64eaa750fe77bac4101f3a66c41ded24481b0`. The source still has no AUTH-002 route/DTO/service or Case API. The Frontend inventory still shows separate legacy/new trees and no dedicated verified Staff portal. The approved target architecture remains a migration goal, not current runtime behavior; no portal migration began.
+
+## R3 readiness boundary
+
+The target remains one shared Admin Portal for `admin_system` and `admin_data`, plus a dedicated Staff Portal. Shared authentication, authorization, transport, types, services, query/mutation logic, validation and UI primitives must not duplicate domain modules. Add future roles/capabilities through server-owned grants and capability-gated navigation/routes/actions; do not create role-specific copies of business modules. Cross-portal multi-role selection remains an explicit Product decision; no priority/automatic selection is inferred. This is target architecture, not current implementation. Portal migration depends on Phase 02 authority/session behavior and compatibility-route acceptance.

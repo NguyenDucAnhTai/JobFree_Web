@@ -2,6 +2,8 @@
 
 **Phase:** 00 · **Delivery:** PARTIAL · **Independent verdict:** PENDING · **Phase gate:** CLOSED.
 
+> Historical baseline above is retained for traceability; later verified checkpoints appended below supersede earlier status statements where they conflict.
+
 **Phase 01 execution:** Generic shared transport is implemented and awaiting review; no business endpoint is integrated.
 
 ## Status definitions
@@ -170,6 +172,15 @@ The Login UI presentation extension remains as implemented and independently rev
 - Full tests: 86/86 PASS. Build/lint/audit final statuses are in the R4B report. No auth changes were necessary. Identity Review endpoints do not match existing VER-001–VER-005 contracts; details remain blocked and no CCCD request occurred.
 - Priority recorded: Phase 02 R4B → Phase 03B (subject to open prerequisite/review gates) → proposed Phase 07A Identity Verification → remaining Master Plan phases. No automatic phase advance; Phase 03A visual acceptance remains pending.
 
+## Phase 07A.1 R0 — IDR-001 masked queue integration
+
+- Implemented only `GET /v1/internal/identity-reviews` through the existing Admin API client. Both existing guarded routes now load the shared queue page; Admin Data still has no Identity Review route.
+- The extracted Backend snapshot and separate OpenAPI contract were inspected read-only. Contract SHA-256: `EDD73FD3BDC7120BEAE73BB4C35A4B69EC37D9F6F93E343667B55E8285D47A2A`. Contract and inspected source support the queue; deployed runtime remains unverified.
+- Query and successful response shapes are validated with Zod, masked values are preserved, and pagination uses opaque cursor history without totals. Obsolete requests and prior session results are not displayed after authorization context changes; queue state is not persisted or logged.
+- No reveal/decision call, Auth rewrite, dependency change, Public/Backend change, or Admin Data route was added. IDR-002 and IDR-003 remain NOT_STARTED.
+- Live queue access and authenticated browser interaction were not authorized; runtime/browser status is NOT_RUN. Manual verification steps and limitations are in `phases/PHASE_07A_1_REPORT.md`.
+- Independent review is required before Phase 07A.2. No automatic phase advance.
+
 ## Phase 03B R0 — Portal and capability integration
 
 - Prepared Identity Review routes under the existing Admin System and Staff (`/cskh`) portals. Shared navigation is filtered by the current verified AUTH-002 capability; direct route guards fail closed and return unauthorized sessions to their own dashboard/login.
@@ -179,3 +190,46 @@ The Login UI presentation extension remains as implemented and independently rev
 - User manually verified Authentication; runtime is recorded as `USER_VERIFIED`, not independently verified. No auth implementation changes.
 - Focused capability/guard/navigation tests pass 8/8 and full production build passes. Full regression, lint, dependency inventory, audit and diff checks are recorded in the Phase 03B report.
 - Phase 07A: `NOT_STARTED`; no automatic phase advance.
+
+### Phase 07A.1 R1 — regression and privacy hardening
+
+The same-account Auth test failure was reproduced; the defect was in test synchronization, not confirmed production Auth logic. The test now waits for observable context and store transitions, and verifies old-request cancellation and fail-closed access during revalidation. Five independent exact runs passed. IDR-001 now validates documented CCCD/DOB masks, keeps filters visible through loading/errors, scopes retries and selected details to the current request, and offers explicit first-page recovery for generic cursor validation failures. Regression was 107/107 serialized and normal; Auth 32/32; focused IDR 14/14; build and targeted lint passed. Full lint retains 11 legacy errors in seven unchanged `src/admin/**` files. npm audit was blocked by registry DNS. No live queue/browser verification was authorized. See `phases/PHASE_07A_1_REPORT.md`; independent review is pending and no phase advanced.
+## Phase 07A.2 — IDR-002 secure temporary reveal
+
+IDR-002 is implemented in the shared Identity Review feature for Admin System and Staff under the existing `verification.review` guard. The purpose is trimmed and validated (5–300 characters), the response envelope and matching submission ID are validated, and the user must explicitly submit before one POST. Revealed fields are separate from masked queue data, kept in dialog-local state, explicitly hideable, and automatically hidden after a 60-second UI deadline. Closing or changing authorization/query/submission scope invalidates the attempt. No automatic retry, persistence, export, clipboard, logging, analytics, or decision request was added.
+
+Regression: 115/115 passed in serialized and default full suites; Auth 32/32; focused IDR 22/22; dependency tree PASS. Build passed for Landing and Admin. Targeted lint passed after the final handler correction; full lint retains 11 existing legacy errors in `src/admin/**`. `npm audit --json` was blocked by DNS for `registry.npmjs.org`. No live reveal or browser verification was run. The 60-second deadline is UI policy, not secure memory erasure. Backend source maps `IDENTITY_REVIEW_NOT_PENDING` to 409 while the OpenAPI omits 409; the UI uses a generic safe conflict message. Existing single-role and Phase 07A.1 runtime limitations remain. See `phases/PHASE_07A_2_REPORT.md`; IDR-003 remains NOT_STARTED.
+
+
+## Phase 07A.2 R1 — lifecycle hardening
+
+Closed P07A2-01..06 within the existing feature: single generation-gated deadline timer; per-dialog attempt lifecycle; request revisions that distinguish A→B→A and disable stale row/cursor actions; pending-only reveal and safe 409 refresh; exact W3C trace format; deterministic lifecycle tests. No dependencies, Auth, Backend, Public, portal shell or IDR-003 changes.
+
+Backend state boundary: RevealAsync delegates to the downstream reveal command; shared mapping converts IDENTITY_REVIEW_NOT_PENDING when returned. Available downstream requirements list that error for decision, not explicitly for reveal; IDR-002 OpenAPI omits 409. Frontend blocks known completed rows but does not replace Backend enforcement. Runtime/browser verification remains NOT_RUN.
+
+Revision R1 validation completed: focused Identity Review regression 26/26 and full Node regression 119/119 in serialized and default modes; build and targeted ESLint pass. Full lint retains 11 legacy errors in seven unchanged `src/admin/**` files. `git diff --check` passes; TEST_MATRIX parses with 465 rows, six R1 scenarios, and no duplicate TestId. npm audit remains blocked by registry DNS. Browser/runtime checks and live reveal calls were not run. IDR-003 remains NOT_STARTED; independent review is pending.
+
+## Phase 07A.3 R0 — IDR-003 decision integration
+
+Implemented the shared approve/reject flow in the existing Identity Review dialog for Admin System and Staff. Current pending rows only are actionable. Request and success response are validated against IDR-003; an explicit masked confirmation is required. Idempotency keys are generated with browser `crypto.randomUUID()` at confirmation, bound in memory to actor/auth subject/session/submission/decision/normalized reason, and reused only for explicit same-intent retries after uncertain results. No automatic replay, changed-payload key reuse, identity field, persistent state, or optimistic list mutation was added.
+
+Verified OpenAPI SHA-256 remains `EDD73FD3BDC7120BEAE73BB4C35A4B69EC37D9F6F93E343667B55E8285D47A2A`. Backend route, validator, service and endpoint tests were inspected. Audit is written before downstream command dispatch, with audit failure failing closed. Same idempotency key is forwarded, while RabbitMQ correlation command ID is newly generated per HTTP attempt. Downstream durable de-duplication and exactly-once behavior are not independently verified. No live command was sent.
+
+Focused Identity Review suite passed 40/40, and the full sequential Node regression passed 133/133. `npm run build` completed with exit 0 for Landing and Admin; targeted ESLint for changed Identity Review implementation files passed. Full `npm run lint` exited 1 without captured diagnostics; the known baseline is 11 lint errors in seven unchanged `src/admin/**` files, so no new full-lint finding is attributed without current diagnostics. `TEST_MATRIX.csv` parses with 479 data rows, all 14 P07A3 IDs, no duplicate TestId, and no missing required fields. `git diff --check` passed. `npm audit` remains blocked by registry DNS (`ENOTFOUND registry.npmjs.org`). Browser and deployed API verification are NOT_RUN; IDR-003 runtime remains NOT_RUN. Phase 07A.4 remains NOT_STARTED; independent review is requested.
+
+## Current runtime completion checkpoint — Identity Review
+
+The production route modules lazy-load the shared `src/features/identity-review/IdentityReview.page.tsx` at `/admin-system/identity-reviews` and `/cskh/identity-reviews`. The Admin System and Staff menu entries both require `verification.review`; `AdminConsoleLayout` filters menu entries against the current AUTH-002 principal, and `RoleGuard` blocks direct route access when that capability is absent. Therefore the screenshot showing only the dashboard item is consistent with a current session that does not expose this capability; the screenshot alone does not prove why AUTH-002 omitted it.
+
+The shared page and dialog connect IDR-001 list/filter/pagination/refresh, IDR-002 reasoned temporary reveal, and IDR-003 approve/reject with confirmation and idempotency. Backend source seed defaults grant `verification.review` to `admin_system` and `staff`, but neither seed source nor local code proves the deployed database grant or the signed-in principal's current AUTH-002 payload. No authorization bypass was made. Do not reveal real identity data or submit real decisions for diagnosis.
+
+Status: `UI_IMPLEMENTED`; `API_CONNECTED` (source-level); `BUILD_PASSED` (current run); `LINT_PASSED` not claimed because lint did not complete; `USER_VERIFICATION_PENDING`; deployed API/AUTH-002 capability payload and browser rendering `NOT_RUN`. User should open one route matching their portal, refresh/sign in again if needed, and confirm the Verify menu appears. If absent, the safe next evidence is whether the latest AUTH-002 capabilities array contains `verification.review` (do not share tokens, passwords, full PII, or unrelated payload fields).
+## Phase 06 — User Management
+
+- Added the guarded Admin System route `/admin-system/users` and AUTH-002-filtered sidebar entry. The page uses the existing shared Admin API client and Admin design system; no authentication or capability bypass was introduced.
+- Source-level UI/API wiring covers USR-001 list and USR-002 detail with backend pagination, search and filters, masked contact fields, loading/error/retry/empty states, and detail refresh. No PII reveal endpoints are called.
+- USR-003 status change is connected with explicit confirmation, required reason/open related case, expected version and idempotency key. The Backend source uses `support.case.manage`, while the API contract proposes `user.status.manage`; this mismatch remains unresolved. Backend transition dependency REQ-CB-044 is `isDone=false`, so mutation runtime is unverified and must be treated as unavailable until resolved.
+- Backend list/detail routes are registered, but their Client dependencies REQ-CB-017 and REQ-CB-033 are `isDone=false`; production runtime may return a dependency error. USR-004..USR-007 have no matching registered Backend routes in the inspected snapshot and remain blocked; no PII grant/reveal UI was added.
+- No live API request, user status mutation, runtime/browser verification or automated tests were run. `USER_VERIFIED` is pending. Build/lint/diff results will be appended after validation.
+
+Validation for Phase 06: `npm run build` PASS (TypeScript, Landing Vite build, and Admin Vite build; Vite reported the existing >500 kB chunk advisory). `npx eslint src/features/user-management/UserManagement.page.tsx src/features/user-management/UserDetailDialog.tsx src/features/user-management/user-management.api.ts src/routes/admin-system/AdminSystem.route.tsx src/routes/router.const.ts src/layouts/internal/AdminSystem.menu.ts` PASS. Full `npm run lint` FAILS on the known 11 errors in seven legacy `src/admin/**` files; one initial warning in the new dialog was removed, and targeted lint passes. `git diff --check` PASS. Automated tests were intentionally not run or added under the supplied workflow. Runtime API, browser, and user verification remain NOT_RUN/PENDING.

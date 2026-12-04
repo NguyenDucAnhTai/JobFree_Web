@@ -9,7 +9,10 @@ const AdminSystemDashboardPage = lazy(
   () => import("../../pages/admin-system/AdminSystemDashboard.page"),
 );
 const IdentityReviewPage = lazy(
-  () => import("../../features/identity-review/IdentityReviewUnavailable.page"),
+  () => import("../../features/identity-review/IdentityReview.page"),
+);
+const UserManagementPage = lazy(
+  () => import("../../features/user-management/UserManagement.page"),
 );
 
 export default function AdminSystemRoute() {
@@ -27,6 +30,9 @@ export default function AdminSystemRoute() {
             path={ROUTER_URL.ADMIN_SYSTEM.DASHBOARD}
             element={<AdminSystemDashboardPage />}
           />
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="identity.masked.read" />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.USERS} element={<UserManagementPage />} />
+          </Route>
           <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="verification.review" />}>
             <Route path={ROUTER_URL.ADMIN_SYSTEM.IDENTITY_REVIEWS} element={<IdentityReviewPage />} />
           </Route>

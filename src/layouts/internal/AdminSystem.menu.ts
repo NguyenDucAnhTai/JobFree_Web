@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { Settings2, ShieldCheck } from "lucide-react";
+import { Settings2, ShieldCheck, UsersRound } from "lucide-react";
 import { ROUTER_URL } from "../../routes";
 import type { InternalMenuItem } from "./internal-menu.model";
 
@@ -8,6 +8,12 @@ export const adminSystemMenu: InternalMenuItem[] = [
     label: "Tổng quan",
     to: ROUTER_URL.ADMIN_SYSTEM.DASHBOARD,
     icon: createElement(Settings2, { "aria-hidden": true, size: 17 }),
+  },
+  {
+    label: "Người dùng",
+    to: ROUTER_URL.ADMIN_SYSTEM.USERS,
+    icon: createElement(UsersRound, { "aria-hidden": true, size: 17 }),
+    requiredCapability: "identity.masked.read",
   },
   {
     label: "Xác minh danh tính",

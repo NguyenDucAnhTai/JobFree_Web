@@ -127,3 +127,7 @@
 - Ponytail minimizes unnecessary complexity without removing required functionality.
 - Security, accessibility, and data integrity must not be sacrificed.
 - If applicable instructions conflict, identify the conflict and choose the compliant solution within authorized scope; do not silently expand scope.
+
+## Rapid Admin UI–API workflow
+
+For Admin modules owned by the current user, prioritize the real guarded page and its Backend API contract: inspect Backend source/contract, the production route and capability gate, connect each API to the corresponding UI action, and implement only contract-backed states. Reuse the shared Admin API client, Supabase session/AUTH-002 authorization, role guards, and Admin design system. Never hardcode roles/capabilities, bypass Authentication, substitute mocks for Backend data, or change Backend, Public, dependency, or other-owner code without authorization. Preserve data/privacy and business safeguards, avoid automatic retries for mutations, and do not perform consequential operations against real records without explicit authorization. After a module, run `npm run build`, `npm run lint`, and `git diff --check`; report existing legacy failures separately. Do not add automated test files, expand regression coverage, or create learning guides for new features unless the user explicitly requests them. Record implementation, API connection, build, lint, user verification, and blockers as separate statuses; never claim user verification before the user confirms it.

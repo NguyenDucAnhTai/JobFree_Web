@@ -72,6 +72,14 @@ The Frontend schema requires `{data,meta}` with actorId, authSubject, sessionId,
 
 The requested `/v1/internal/identity-reviews` GET/reveal/decision routes are not present in the current approved endpoint inventory or accessible official contract. Existing VER-001–VER-005 `/v1/internal/verifications` entries are separate; no equivalence is inferred. Exact endpoint IDs, required capabilities, resource scope, DTOs, filters/pagination, state/decision values, reveal controls, auditing, concurrency, idempotency, implementation and runtime status remain blocked pending the current Backend contract/source. No request or identity data access occurred.
 
+## Phase 07A.1 R0 — IDR-001 reconciliation (supersedes the earlier Phase 02R4B IDR paragraph)
+
+The user-designated extracted Backend snapshot at `C:\Users\taing\OneDrive\Desktop\jobfree-admin-develop` was inspected read-only; it has no `.git` metadata, so no Backend HEAD or archive-to-folder identity is asserted. The separate OpenAPI SHA-256 is `EDD73FD3BDC7120BEAE73BB4C35A4B69EC37D9F6F93E343667B55E8285D47A2A`.
+
+`IdentityReviewEndpoints.MapIdentityReviews` registers `GET /v1/internal/identity-reviews` as `IDR-001` with `verification.review`. `IdentityReviewListRequest` defaults `status` to `pending_review`, `limit` to 50, accepts optional `worker`/`employer` and a maximum 512-character opaque cursor, and the validator caps limit at 100. `IdentityReviewListResponse` returns items and nullable `NextCursor`; item fields and nullable decision metadata match the inspected DTO. The mapper supplies already-masked data from the downstream list query. This is contract/source evidence only; runtime availability and deployed permissions are NOT_TESTED.
+
+The Frontend uses `GET` via `adminApi` with matching query fields, validates `{data,meta}` and item/nullability shapes, and does not call reveal or decision. See `phases/PHASE_07A_1_REPORT.md` for source hashes, dispositions and runtime boundaries.
+
 ## Phase 03B R0 — current Backend snapshot reconciliation
 
 The user-designated extracted source is `C:\Users\taing\OneDrive\Desktop\jobfree-admin-develop`; it has no `.git` metadata. Archive comment `7b319357f25add155a76af4ec9d86148eb2ca99a` was supplied with the task but cannot be bound to this directory, so no Git HEAD or archive match is claimed. The separate Identity Review OpenAPI file SHA-256 is `EDD73FD3BDC7120BEAE73BB4C35A4B69EC37D9F6F93E343667B55E8285D47A2A`.
@@ -79,3 +87,27 @@ The user-designated extracted source is `C:\Users\taing\OneDrive\Desktop\jobfree
 Read-only inspection found 161 unique named endpoint IDs under the API endpoint tree. The three Identity Review IDs are newly represented in the Frontend registries. Inventory reconciliation after this addition is 184 unique Frontend IDs versus 161 Backend named IDs: 36 Frontend IDs are not named in the current Backend tree; 13 Backend IDs remain absent from Frontend inventory (BNR-001–004, PRM-001, WDR-001–008). Do not interpret ID lists alone as a complete contract audit. Other source modules have changed since the previous inventory baseline and need a separate reconciliation checkpoint.
 
 IDR-001 is a masked GET queue with cursor/limit/status/role inputs; IDR-002 is a reason-required sensitive reveal with `Cache-Control: no-store`; IDR-003 is approve/reject with UUID `Idempotency-Key`, reject reason and conflict handling. All three require `verification.review`; source service inspection shows audit-before-command for reveal/decision. These are source/contract findings only; no live call or ID data was accessed. Frontend integration remains not started; Phase 03B adds only route preparation.
+
+## Phase 07A.1 R1 masking clarification
+
+OpenAPI explicitly guarantees that only the final three CCCD digits are visible and that DOB day/month are hidden with year visible. The Backend mapper passes these values through from its downstream list client; the inspected mapper does not validate masking, and no downstream mask grammar or exact name-mask format was available. Frontend IDR-001 therefore enforces only the documented digit/date guarantees and non-empty name fields. Invalid payloads fail with a generic sanitized error. This is contract/source-based defensive validation; no runtime response or real identity record was accessed.
+## Phase 07A.2 — IDR-002 source/contract alignment
+
+The separate Identity Review OpenAPI spec (SHA-256 `EDD73FD3BDC7120BEAE73BB4C35A4B69EC37D9F6F93E343667B55E8285D47A2A`) defines `POST /v1/internal/identity-reviews/{submissionId}/reveal`, requiring `verification.review` and a reason trimmed to 5–300 characters. The success envelope contains submissionId, fullName, a 12-digit string idNumber, dateOfBirth, and trace/generated metadata. `IdentityReviewEndpoints` uses `ApiResults.Ok`, whose source sets `Cache-Control: no-store`. `IdentityReviewService.RevealAsync` writes StaffAudit before issuing the downstream reveal command; audit failure fails closed. Runtime behavior has not been called or verified.
+
+The Frontend validates reveal inputs before dispatch through the shared client, validates the envelope, and requires the returned submissionId to match. It does not claim audit success, secure memory erasure, or deployed availability. Backend source maps a non-pending submission to `IDENTITY_REVIEW_NOT_PENDING`/409, but the IDR-002 OpenAPI response list omits 409. The Frontend uses a generic safe conflict message pending contract reconciliation. Existing single-role model limitations remain unchanged. IDR-003 status at the previous R1 checkpoint was not implemented; current R0 execution evidence is recorded below.
+
+
+## Phase 07A.2 R1 state and error reconciliation
+
+The OpenAPI lists 409 for IDR-003 (decision), not IDR-002 (reveal). IdentityReviewService.RevealAsync sends the downstream reveal command and its shared Ensure mapper translates a returned IDENTITY_REVIEW_NOT_PENDING to 409. The available client-backend requirements describe the reveal payload/response but document this error for decision only. Thus Backend can map the code, while downstream reveal behavior is not independently specified or runtime verified. Frontend now offers reveal only for pending_review and keeps processed records masked; the UI check is not a substitute for Backend enforcement. The IDR-002 409 contract discrepancy remains open.
+
+CorrelationExtensions.UseRequestCorrelation sets trace IDs from W3C ActivityTraceId.ToString() or a random W3C trace ID; the UI accepts exactly 32 lowercase hex characters. Source-based no-store/audit findings are not runtime observations.
+
+## Phase 07A.3 R0 — IDR-003 decision integration
+
+The current separate Identity Review OpenAPI file (SHA-256 `EDD73FD3BDC7120BEAE73BB4C35A4B69EC37D9F6F93E343667B55E8285D47A2A`) specifies `POST /v1/internal/identity-reviews/{submissionId}/decision`, a UUID path and required canonical UUID `Idempotency-Key`. Request decision is `approve|reject`; reason is optional for approval and required for rejection, with Backend validation after trimming to 5–300 characters. Success requires `data.submissionId`, status `approved|rejected`, and trace/generated metadata. Responses include validation/auth/capability/not-found/conflict/rate-limit/server/dependency errors.
+
+`IdentityReviewEndpoints` requires `verification.review`, validates the key and body, and routes to `IdentityReviewService.DecideAsync`. The service records a StaffAudit request event before sending `identity_review_decide`; audit failure prevents command dispatch. The same Idempotency-Key is passed to the downstream command service and placed in its payload. The command transport allocates a new RabbitMQ correlation command ID for each HTTP attempt, so stable retry/deduplication ultimately depends on downstream idempotencyKey handling; that implementation is outside the available snapshot and exactly-once behavior is not claimed. Audit `requested` means an attempt was recorded, not that the downstream decision succeeded.
+
+Frontend R0 adds strict input/response validation, matched submission/status verification, a masked-only explicit confirmation flow, actor/subject/session/submission/payload-bound in-memory attempt, explicit same-key retry only for uncertain outcomes, and queue reconciliation. No live decision was made. Synthetic tests pass; runtime, browser interaction, downstream replay and deployed audit remain unverified. Existing portal/role enforcement and resource scope limitations remain unchanged.

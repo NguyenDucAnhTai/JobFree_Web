@@ -33,6 +33,18 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
+function waitForStore(store, predicate) {
+  const current = store.getState();
+  if (predicate(current)) return Promise.resolve(current);
+  return new Promise((resolve) => {
+    const unsubscribe = store.subscribe((state) => {
+      if (!predicate(state)) return;
+      unsubscribe();
+      resolve(state);
+    });
+  });
+}
+
 function harness(overrides = {}) {
   let currentSession = overrides.session ?? null;
   let listener;
@@ -254,22 +266,42 @@ test("a newer login is not cleared by an older pending AUTH-002 response", async
 
 test("same-account session replacement revalidates and rejects old context", async () => {
   const gate = deferred();
+  const replacementContext = deferred();
+  const firstContextStarted = deferred();
+  const replacementContextStarted = deferred();
   const oldSession = session("550e8400-e29b-41d4-a716-446655440001", "old-token");
   const newSession = session("550e8400-e29b-41d4-a716-446655440001", "new-token");
   let contextCalls = 0;
+  let oldContextSignal;
   const newContextSessionId = "550e8400-e29b-41d4-a716-446655440099";
-  const app = harness({ session: oldSession, readContext: () => {
+  const app = harness({ session: oldSession, readContext: (signal) => {
     contextCalls += 1;
-    return contextCalls === 1 ? gate.promise : Promise.resolve(principal({ sessionId: newContextSessionId }));
+    if (contextCalls === 1) {
+      oldContextSignal = signal;
+      firstContextStarted.resolve();
+      return gate.promise;
+    }
+    replacementContextStarted.resolve();
+    return replacementContext.promise;
   } });
   const restoring = app.store.getState().initialize();
-  await new Promise((resolve) => setImmediate(resolve));
+  await firstContextStarted.promise;
   app.setSession(newSession);
   app.emit("TOKEN_REFRESHED", newSession);
+  assert.equal(oldContextSignal.aborted, true);
+  assert.equal(app.store.getState().status, "verifying-session");
+  assert.equal(app.store.getState().hasCapability("analytics.read"), false);
+  await assert.rejects(adminApi.request("GET", "protected-fixture"), { kind: "authentication" });
   gate.resolve(principal({ sessionId: "550e8400-e29b-41d4-a716-446655440098" }));
   await restoring;
-  await new Promise((resolve) => setImmediate(resolve));
+  await replacementContextStarted.promise;
+  assert.equal(app.store.getState().status, "verifying-session");
+  assert.equal(app.store.getState().hasCapability("analytics.read"), false);
+  replacementContext.resolve(principal({ sessionId: newContextSessionId }));
+  await waitForStore(app.store, (state) => state.status === "authenticated" && state.user?.sessionId === newContextSessionId);
   assert.equal(app.store.getState().user?.sessionId, newContextSessionId);
+  assert.equal(app.store.getState().status, "authenticated");
+  assert.equal(contextCalls, 2);
 });
 
 test("401 refresh is bounded and concurrent failures share one verification", async () => {

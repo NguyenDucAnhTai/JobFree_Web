@@ -54,6 +54,10 @@ The role-routed Admin portals now consume an AUTH-002-verified principal through
 
 - Admin System and Admin Data continue to use the existing `AdminConsoleLayout`; Customer Support continues to use its existing separate `InternalLayout`. This checkpoint makes no shell migration.
 - AUTH-002 maps Backend `staff` to the existing Frontend `CUSTOMER_SUPPORT` portal role. The mapping was preserved; it does not grant a capability. Portal membership and feature capability are checked separately.
-- Identity Review is registered at `/admin-system/identity-reviews` and `/cskh/identity-reviews`, using a single lazy-loaded feature module. Both child routes require the portal role plus the current session capability `verification.review`. Missing/expired/unverified authorization is denied; missing capability returns the user to their own portal dashboard. Backend authorization remains authoritative.
+- Identity Review is registered at `/admin-system/identity-reviews` and `/cskh/identity-reviews`. Portal page entries lazy-load one shared implementation from `src/pages/shared/identity-review/`; both child routes retain their portal role and `verification.review` guards. Backend authorization remains authoritative.
 - Sidebar entries are shown only while AUTH-002 authorization is current and the capability is present. Admin Data receives no Identity Review link or route. Capability is never inferred from role or seed defaults.
 - The shared page reports that the list is not yet implemented. It makes no API calls and displays no records. The legacy `/admin` tree is untouched.
+
+## Admin module structure checkpoint
+
+User Management is owned by `src/pages/admin-system/user-management/`. Identity Review has portal entries under `src/pages/admin-system/identity-review/` and `src/pages/customer-support/identity-review/`, with its single shared implementation under `src/pages/shared/identity-review/`. The global USR and IDR HTTP operations live under `src/services/admin/`; their wire schemas/types live under `src/api/admin/contracts/`; requests continue through the shared Admin API client. The separate `src/features/public/` and `src/features/landing/` ownership areas and legacy `src/admin/` entry remain unchanged.

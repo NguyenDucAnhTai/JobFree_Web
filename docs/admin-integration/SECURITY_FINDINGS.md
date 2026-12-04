@@ -92,3 +92,47 @@ Current `npm audit --json` is unavailable due npm registry DNS (`ENOTFOUND regis
 - Backend source routes also require `verification.review`; reveal is no-store and the service audits before downstream commands. Runtime, effective deployed grants, resource scope, auditing dependency availability, and log/cache behavior were not exercised.
 - **IDR-FE-02 — Multi-role policy discrepancy remains open.** Current Backend account validator accepts 1–3 roles while Frontend AUTH-002 schema accepts exactly one. Frontend remains fail-closed; no role selection or privilege ordering was added.
 - Future reveal work must keep full identity data in ephemeral view state only, clear it on route/session exit, disable caching, and avoid logs/persistent storage. Decision work must use the contract same UUID idempotency key for a deliberate retry, preserve unknown-result state, and never convert network uncertainty into a second logical decision. Those lifecycle controls are outside this checkpoint.
+
+## Phase 07A.1 R0 — masked queue read
+
+- IDR-001 is called only through the configured shared Admin API client, after the existing role/capability route checks. Backend enforcement remains authoritative. The feature reads no token and implements no independent authentication recovery.
+- The successful response is schema-validated before rendering. Only Backend-masked identity fields are displayed. The detail dialog uses the already-loaded masked item; no detail/reveal/decision path exists in the feature service.
+- Requests are aborted on query/scope change and unmount. Results are applied only for the active request and same current user/session with `verification.review`; displayed queue data is cleared when that scope becomes invalid or changes. Results and selected details remain in React memory only.
+- The feature adds no local/session storage, persisted store, logs, analytics, export, download, or clipboard action. API error bodies are not rendered; only the shared sanitized error state and trace ID may be displayed.
+- No live request or identity record was accessed. Browser/runtime privacy behavior was not independently observed; see the Phase 07A.1 report. IDR-002 and IDR-003 remain outside scope.
+
+## Phase 07A.1 R1 privacy and lifecycle hardening
+
+- The inspected IDR OpenAPI guarantees only the final three CCCD digits are visible and DOB day/month are hidden while the year remains visible. The Backend mapper passes downstream masked strings through and does not validate their formatting. No precise name-mask grammar or downstream client source was available.
+- The Frontend rejects a CCCD value with any digit before the final three or without a nonempty masked prefix. It rejects DOB values with numeric day/month groups and requires the sole numeric group to be a four-digit year. Name fields are required to be nonempty only; stricter syntax would be invented. Schema failures map to a generic safe error without logging or displaying identity values.
+- Tests use synthetic strings only. No real CCCD, DOB or identity queue was retrieved.
+- Query retries and authorization scope changes cancel obsolete requests; results are gated by the request lease and current verified scope. Selected details derive from the current query page and attempt only. This is unit/source evidence; authenticated browser behavior remains NOT_RUN.
+- No IDR-002/003 request, persistence, analytics, export, clipboard, production Auth code, permission policy or Backend implementation was added or changed.
+## Phase 07A.2 IDR-002 reveal safeguards
+
+- The Frontend sends one explicit `POST /v1/internal/identity-reviews/{submissionId}/reveal` through the shared Admin API client after trimmed reason validation. No automatic retry, idempotency header, auth recovery, or replay is introduced.
+- Backend source performs capability validation and audit-before-command. Audit failure fails closed; the shared route result helper sets `Cache-Control: no-store`. These are source findings; live header/audit behavior was not observed.
+- Revealed values stay separate from masked queue/query data, held only in dialog-local state, hidden by user action or a 60-second UI deadline, and discarded on close/scope/query/submission changes. This does not guarantee JavaScript heap or DevTools erasure.
+- Errors retain only safe Vietnamese categories and a syntax-allowlisted trace ID. No persistence, logs, analytics, exports, clipboard or printing were added.
+- Synthetic tests only. Authenticated browser lifecycle, actual `no-store` header and audit runtime remain NOT_RUN. Backend source maps a not-pending conflict, but IDR-002 OpenAPI omits 409; the UI uses generic safe conflict text. No live or real identity data was accessed.
+
+
+## Phase 07A.2 R1 lifecycle findings
+
+- **P07A2-01:** Visibility previously scheduled multiple timeout chains. A feature-local timer now owns one handle, cancels before rescheduling, and generation-gates stale callbacks. The same fixed deadline is used after visibility changes. Deterministic fake-scheduler tests pass; browser visibility is NOT_RUN.
+- **P07A2-02:** Removed the tautological submission comparison. Parent keys the dialog by scope, query, request revision and submission; each mounted instance owns an abortable attempt lifecycle invalidated on hide/unmount. API response-ID validation remains. Unit/source evidence, no component harness.
+- **P07A2-03:** Request revisions distinguish A→B→A; stale rows stay masked but row and cursor actions are disabled until the latest matching request succeeds. Selection/dialog are invalidated by revision. Refresh failure retains masked rows with an error. Unit/source evidence, no browser E2E.
+- **P07A2-04:** Reveal is offered only for pending_review. Approved/rejected remain masked and can refresh. A 409 gets safe refresh UI and no retry. Backend RevealAsync delegates to downstream and shared mapping translates IDENTITY_REVIEW_NOT_PENDING, but available downstream requirements describe this error only for decision and IDR-002 OpenAPI omits 409. Reveal state enforcement downstream remains unverified.
+- **P07A2-05:** CorrelationExtensions uses W3C ActivityTraceId.ToString() or a random W3C trace ID. UI accepts exactly 32 lowercase hex characters; identity-like 12-digit and arbitrary strings are omitted. Synthetic coverage added.
+- **P07A2-06:** Deterministic attempt/timer/revision behavior tests were added. Source checks verify React wiring but are not component/browser evidence.
+
+Authorization, storage and audit boundaries are unchanged. No persistence/logging/analytics/export/clipboard/print; no real identity or live endpoint. React clearing is not secure memory erasure, and abort does not prove server processing/audit stopped.
+
+## Phase 07A.3 R0 — IDR-003 decision security boundary
+
+- The shared guarded Admin System/Staff dialog permits a decision only for a fresh pending queue row and the current verified `verification.review` actor/session scope. Admin Data routes and guards are unchanged.
+- The user must select approve/reject, validate the optional/required normalized reason, review a masked-only summary, and explicitly confirm. A UUID key is generated at confirmation. No identity field is sent, and reason/key are kept only in in-memory component state.
+- Timeout, network, malformed success and dependency/server failures remain uncertain. The active dialog retains the same attempt and key for a manually initiated identical retry; changing intent is blocked. Conflict/404 requires queue reconciliation. No automatic retry, replay or optimistic status/count update.
+- On a matched successful response, the dialog clears reveal/reason state and closes; queue refresh begins separately. The UI distinguishes confirmed decision success from refresh failure.
+- Backend source evidence: capability requirement and UUID header validation; StaffAudit is recorded before the downstream command; audit failure prevents dispatch. The audit outcome `requested` is not evidence of downstream success. The key is forwarded in the command; external Client Backend durable de-duplication and exactly-once behavior are not established here.
+- Synthetic API/lifecycle tests only. No real identity data, live reveal, live decision, deployed audit, or authenticated browser runtime was accessed. Existing single-role/resource-scope limitations and IDR-002 409 discrepancy remain open.

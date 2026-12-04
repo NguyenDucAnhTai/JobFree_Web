@@ -4,13 +4,16 @@ import {
   AboutPage,
   BlogArticlePage,
   BlogPage,
+  BusinessPage,
   ContactPage,
+  DownloadPage,
   EmployersPage,
   HomePage,
   HowItWorksPage,
   JobCategoriesPage,
   JobCategoryDetailPage,
   PricingPage,
+  PublicPolicyPage,
   FaqPage,
   PartnersPage,
   WorkersPage,
@@ -30,6 +33,8 @@ export default function PublicRoute() {
       <Route path={ROUTER_URL.PUBLIC.HOME} element={<HomePage />} />
       <Route path={ROUTER_URL.PUBLIC.ABOUT} element={<AboutPage />} />
       <Route path={ROUTER_URL.PUBLIC.EMPLOYERS} element={<EmployersPage />} />
+      <Route path={ROUTER_URL.PUBLIC.EXPLORE} element={<DownloadPage compact />} />
+      <Route path={ROUTER_URL.PUBLIC.DOWNLOAD} element={<DownloadPage />} />
       <Route path={ROUTER_URL.PUBLIC.WORKERS} element={<WorkersPage />} />
       <Route
         path={ROUTER_URL.PUBLIC.HOW_IT_WORKS}
@@ -44,6 +49,7 @@ export default function PublicRoute() {
         path={ROUTER_URL.PUBLIC.JOB_CATEGORY}
         element={<JobCategoryDetailPage />}
       />
+      <Route path={ROUTER_URL.PUBLIC.BUSINESS} element={<BusinessPage />} />
       <Route path={ROUTER_URL.PUBLIC.PRICING} element={<PricingPage />} />
       <Route path={ROUTER_URL.PUBLIC.FAQ} element={<FaqPage />} />
       <Route path={ROUTER_URL.PUBLIC.BLOG} element={<BlogPage />} />
@@ -52,6 +58,8 @@ export default function PublicRoute() {
         element={<BlogArticlePage />}
       />
       <Route path={ROUTER_URL.PUBLIC.PARTNERS} element={<PartnersPage />} />
+      <Route path={ROUTER_URL.PUBLIC.PRIVACY} element={<PublicPolicyPage page="privacy" />} />
+      <Route path={ROUTER_URL.PUBLIC.TERMS} element={<PublicPolicyPage page="terms" />} />
       <Route path="*" element={<HomePage />} />
     </Route>
     </>

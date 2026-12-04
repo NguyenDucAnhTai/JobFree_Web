@@ -5,8 +5,12 @@ export default function ScrollToHash() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth";
+
     if (!hash) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior });
       return;
     }
 
@@ -17,7 +21,7 @@ export default function ScrollToHash() {
 
       if (element) {
         element.scrollIntoView({
-          behavior: "smooth",
+          behavior,
           block: "start",
         });
       }

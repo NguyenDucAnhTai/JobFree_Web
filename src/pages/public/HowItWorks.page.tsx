@@ -1,45 +1,143 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, Check, ClipboardList, CreditCard, QrCode, Search, Star, UserCheck } from "lucide-react";
+import { ArrowRight, ClipboardList } from "lucide-react";
+import { Link } from "react-router-dom";
 import Container from "../../components/shared/Container";
-import { FinalCTA, PublicHero, SectionHeading } from "../../features/public/components/PublicPrimitives";
 import PublicPageMeta from "../../features/public/seo/PublicPageMeta";
+import { ROUTER_URL } from "../../routes/router.const";
 
-type FlowMode="employer"|"worker";
-const flows:Record<FlowMode,{title:string;intro:string;steps:string[]}>={
-  employer:{title:"Từ nhu cầu đến xác nhận ca",intro:"Doanh nghiệp tạo ca, theo dõi người nhận và ghi nhận kết quả theo từng mốc.",steps:["Tạo job","Chọn yêu cầu","Xác nhận thông tin / chuẩn bị thanh toán","Matching","Worker nhận ca","Check-in","Hoàn thành","Xác nhận"]},
-  worker:{title:"Từ job feed đến theo dõi kết quả",intro:"Worker xem thông tin trước khi nhận, điểm danh tại ca và theo dõi các mốc sau đó.",steps:["Xem job feed","Xem chi tiết","Nhận ca","Đến địa điểm","QR check-in","Thực hiện công việc","Check-out","Theo dõi kết quả"]},
-};
-const icons=[ClipboardList,UserCheck,CreditCard,Search,Check,QrCode,Check,Star];
+const routes = ROUTER_URL.PUBLIC;
+const container = "mx-auto max-w-wide";
+const textLink = "inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
 
-export default function HowItWorksPage(){
-  const [mode,setMode]=useState<FlowMode>("employer");
-  const tabs=useRef<Array<HTMLButtonElement|null>>([]);
-  const onKeyDown=(event:KeyboardEvent<HTMLButtonElement>)=>{
-    if(event.key!=="ArrowRight"&&event.key!=="ArrowLeft")return;
-    event.preventDefault();const next=mode==="employer"?"worker":"employer";setMode(next);tabs.current[next==="employer"?0:1]?.focus();
-  };
-  const active=flows[mode];
-  return <>
-    <PublicPageMeta
-      title="Cách JobFree hoạt động"
-      description="Xem các bước riêng của Employer và Worker, từ tạo hoặc tìm ca đến xác nhận và theo dõi kết quả."
-      canonicalPath="/how-it-works"
-    />
-    <PublicHero eyebrow="Cách JobFree hoạt động" title={<>Một quy trình.<br/><span className="text-ink-amber">Hai góc nhìn.</span></>} description="Từ lúc tạo ca đến khi xác nhận kết quả, mỗi bên có một luồng riêng và các trạng thái cần theo dõi." primaryLabel="Đăng ký pilot" secondaryLabel="Liên hệ JobFree" secondaryTo="/contact" visual={<ProcessPreview/>}/>
-    <section id="content" className="bg-white py-section-y"><Container><SectionHeading eyebrow="Chọn vai trò" title="Xem các bước theo cách của bạn." description="Đổi góc nhìn để xem luồng tương ứng; các bước được trình bày tách biệt, không cần kết nối tài khoản."/>
-      <div role="tablist" aria-label="Chọn quy trình JobFree" className="inline-grid w-full max-w-xl grid-cols-2 rounded-2xl border border-ink/10 bg-surface-sand p-1.5">
-        {([["employer","Tôi cần tuyển người"],["worker","Tôi muốn nhận việc"]] as const).map(([key,label],i)=><button key={key} ref={node=>{tabs.current[i]=node}} type="button" role="tab" id={`flow-tab-${key}`} aria-selected={mode===key} aria-controls="flow-panel" tabIndex={mode===key?0:-1} onClick={()=>setMode(key)} onKeyDown={onKeyDown} className={`min-h-12 rounded-xl px-3 py-3 text-body-xs font-black transition-colors sm:text-body-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${mode===key?"bg-ink text-brand-yellow":"text-ink-soft hover:bg-white"}`}>{label}</button>)}
-      </div>
-      <div id="flow-panel" role="tabpanel" aria-labelledby={`flow-tab-${mode}`} tabIndex={0} className="mt-8 rounded-card border border-ink/10 bg-surface-cream p-5 sm:p-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-        <h3 className="text-title-sub font-black text-ink">{active.title}</h3><p className="mt-3 max-w-[65ch] text-body-sm text-ink-soft">{active.intro}</p>
-        <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{active.steps.map((step,i)=>{const Icon=icons[i];return <li key={step} className="min-h-32 rounded-xl border border-ink/10 bg-white p-4"><div className="flex items-center justify-between"><span className="text-body-xs font-black text-ink-amber">0{i+1}</span><Icon size={19} className="text-ink-soft" aria-hidden="true"/></div><p className="mt-5 font-black text-ink">{step}</p></li>})}</ol>
-      </div>
-    </Container></section>
-    <section className="bg-surface-navy py-section-y"><Container><SectionHeading eyebrow="Một hành trình chung" title="Theo dõi tiến trình qua từng mốc." light description="Mỗi mốc phản ánh một sự kiện riêng trong quá trình thực hiện ca."/><ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{[[Search,"Matching"],[UserCheck,"Confirmation"],[QrCode,"Attendance"],[Check,"Completion"],[Star,"Review"]].map(([Icon,label],i)=>{const StepIcon=Icon as typeof Check;return <li key={label as string} className="relative flex min-h-32 flex-col justify-between border-t-2 border-brand-yellow/60 pt-4 lg:min-h-40"><span className="text-body-xs font-bold text-brand-yellow">MỐC 0{i+1}</span><StepIcon className="absolute right-1 top-4 text-white/50" size={20} aria-hidden="true"/><h3 className="text-title-sub font-black text-white">{label as string}</h3>{i<4&&<ArrowRight className="absolute -right-3 top-1/2 hidden -translate-y-1/2 text-brand-yellow lg:block" size={20} aria-hidden="true"/>}</li>})}</ol>
-      <p className="mt-8 max-w-3xl border-l-2 border-brand-yellow pl-4 text-body-sm leading-relaxed text-white/70">Xác nhận thanh toán, hoàn thành ca, giải ngân và chi trả cho Worker là các trạng thái khác nhau. Một mốc không tự động xác nhận mốc còn lại.</p>
-    </Container></section>
-    <FinalCTA title="Biết rõ từng bước trước khi bắt đầu." description="Chọn cách tham gia phù hợp và trao đổi với JobFree về pilot." label="Bắt đầu với JobFree"/>
-  </>;
+const flows = [
+  {
+    id: "employer",
+    label: "Tôi cần người hỗ trợ",
+    title: "Từ mô tả việc đến xác nhận kết quả",
+    steps: [
+      ["Mô tả việc cần làm", "Ghi rõ nhiệm vụ, thời gian, địa điểm và yêu cầu bàn giao."],
+      ["Thống nhất chi phí và xác nhận", "Làm rõ mức trả, chi phí phát sinh và người sẽ nhận việc."],
+      ["Theo dõi tiến độ", "Kiểm tra thời điểm bắt đầu và trao đổi nếu có thay đổi."],
+      ["Kiểm tra kết quả", "Xác nhận đã bàn giao, đối chiếu chi phí và đánh giá sau khi hoàn tất."],
+    ],
+    link: { to: routes.EMPLOYERS, label: "Xem các việc có thể nhờ hỗ trợ" },
+  },
+  {
+    id: "worker",
+    label: "Tôi muốn nhận việc",
+    title: "Từ chọn việc đến bàn giao",
+    steps: [
+      ["Đọc kỹ yêu cầu", "Xem nhiệm vụ, địa chỉ, giờ hẹn và mức trả trước khi nhận."],
+      ["Xác nhận việc phù hợp", "Trao đổi những điểm chưa rõ và kiểm tra dụng cụ cần chuẩn bị."],
+      ["Thực hiện và bàn giao", "Ghi nhận thời điểm bắt đầu, làm theo yêu cầu và báo khi bàn giao xong."],
+      ["Theo dõi kết quả", "Kiểm tra trạng thái xác nhận, thanh toán và đánh giá."],
+    ],
+    link: { to: routes.WORKERS, label: "Tìm hiểu cách trở thành bạn đồng hành" },
+  },
+] as const;
+
+export default function HowItWorksPage() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const active = flows[activeIndex];
+
+  function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const target = ["ArrowLeft", "ArrowRight"].includes(event.key)
+      ? (index + (event.key === "ArrowRight" ? 1 : -1) + flows.length) % flows.length
+      : event.key === "Home" ? 0 : event.key === "End" ? flows.length - 1 : undefined;
+    if (target === undefined) return;
+    event.preventDefault();
+    setActiveIndex(target);
+    tabs.current[target]?.focus();
+  }
+
+  return (
+    <>
+      <PublicPageMeta
+        title="Cách JobFree hoạt động"
+        description="Xem cách nhờ người hỗ trợ hoặc nhận việc trên JobFree, từ mô tả công việc đến xác nhận bàn giao."
+        canonicalPath={routes.HOW_IT_WORKS}
+      />
+      <section className="border-b border-ink/10 bg-surface-cream pt-nav-h">
+        <Container className={`${container} grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14`}>
+          <div>
+            <h1 className="max-w-[16ch] text-balance text-title-section font-bold leading-[1.12]">Cách JobFree hoạt động</h1>
+            <p className="mt-5 max-w-[49ch] text-pretty text-body text-ink-soft">
+              Từ lúc mô tả việc cần làm đến khi bàn giao, cả người cần hỗ trợ và bạn đồng hành đều biết cần chuẩn bị gì và xác nhận ở bước nào.
+            </p>
+            <a href="#content" className={`mt-4 ${textLink}`}>Xem các bước <ArrowRight size={17} aria-hidden="true" /></a>
+          </div>
+          <img
+            src="/images/worker-benefits/guidance-720.webp"
+            srcSet="/images/worker-benefits/guidance-480.webp 480w, /images/worker-benefits/guidance-720.webp 720w"
+            sizes="(min-width: 1024px) 48vw, 92vw"
+            width={720}
+            height={720}
+            alt="Hai người trao đổi về danh sách công việc tại bàn đóng gói"
+            fetchPriority="high"
+            decoding="async"
+            className="aspect-[4/3] w-full rounded-xl border border-ink/10 object-cover"
+          />
+        </Container>
+      </section>
+
+      <section id="content" aria-labelledby="flow-heading" className="scroll-mt-nav-h bg-white">
+        <Container className={`${container} grid gap-6 py-10 sm:py-14 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14`}>
+          <div>
+            <h2 id="flow-heading" className="text-balance text-title-section font-bold leading-[1.12]">Xem theo vai trò của bạn</h2>
+            <div role="tablist" aria-label="Chọn vai trò" className="mt-5 grid max-w-lg grid-cols-2 gap-1 rounded-xl border border-ink/10 bg-surface-sand p-1">
+              {flows.map(({ id, label }, index) => (
+                <button
+                  key={id}
+                  ref={(node) => { tabs.current[index] = node; }}
+                  id={`flow-tab-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeIndex === index}
+                  aria-controls={`flow-panel-${id}`}
+                  tabIndex={activeIndex === index ? 0 : -1}
+                  onClick={() => setActiveIndex(index)}
+                  onKeyDown={(event) => handleTabKey(event, index)}
+                  className={`min-h-11 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${activeIndex === index ? "bg-brand-yellow text-ink" : "text-ink-soft hover:bg-white"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            {flows.map(({ id, title, steps, link }) => (
+              <div key={id} id={`flow-panel-${id}`} role="tabpanel" aria-labelledby={`flow-tab-${id}`} hidden={active.id !== id} tabIndex={0} className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+                <h3 className="text-title-sub font-semibold">{title}</h3>
+                <ol className="mt-3 divide-y divide-ink/10 border-y border-ink/10">
+                  {steps.map(([step, description], index) => (
+                    <li key={step} className="flex gap-3 py-4">
+                      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-yellow-muted text-sm font-semibold">{index + 1}</span>
+                      <div>
+                        <h4 className="font-semibold">{step}</h4>
+                        <p className="mt-1 text-pretty text-body-sm text-ink-soft">{description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <Link to={link.to} className={`mt-4 ${textLink}`}>{link.label} <ArrowRight size={17} aria-hidden="true" /></Link>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section aria-labelledby="payment-heading" className="border-y border-ink/10 bg-surface-sand">
+        <Container className={`${container} flex items-start gap-4 py-8`}>
+          <ClipboardList size={22} className="mt-1 shrink-0 text-ink-amber" aria-hidden="true" />
+          <div>
+            <h2 id="payment-heading" className="text-title-sub font-semibold">Bàn giao và thanh toán</h2>
+            <p className="mt-2 max-w-[65ch] text-body-sm text-ink-soft">
+              Bàn giao xong, xác nhận kết quả và chi trả là các bước riêng. Hai bên cần làm rõ mức trả và thời điểm thanh toán trước khi nhận việc.
+            </p>
+          </div>
+        </Container>
+      </section>
+    </>
+  );
 }
-
-function ProcessPreview(){return <div className="rounded-[28px] border-2 border-ink bg-white p-5 shadow-[0_10px_0_#101010] sm:p-7" aria-label="Minh họa các giai đoạn của một ca"><div className="flex items-center justify-between"><div><p className="text-body-xs font-black uppercase text-ink-muted">MỘT CA JOBFREE</p><h2 className="mt-2 text-title-sub font-black text-ink">Từng bước có trạng thái</h2></div><span className="grid h-12 w-12 place-items-center rounded-full bg-brand-yellow text-ink"><QrCode size={23} aria-hidden="true"/></span></div><ol className="mt-7 space-y-3">{[["Matching","Tìm người phù hợp"],["Confirmation","Worker xác nhận ca"],["Attendance","Ghi nhận check-in/out"],["Completion","Xác nhận công việc"],["Review","Đánh giá sau ca"]].map(([title,body],i)=><li key={title} className="flex items-center gap-4 rounded-xl bg-surface-cream p-3"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-black ${i<2?"bg-brand-yellow text-ink":"bg-white text-ink-soft"}`}>{i<2?<Check size={17} aria-hidden="true"/>:`0${i+1}`}</span><div><p className="font-black text-ink">{title}</p><p className="text-body-xs text-ink-muted">{body}</p></div></li>)}</ol></div>}

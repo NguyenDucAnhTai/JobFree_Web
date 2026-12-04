@@ -1,31 +1,88 @@
-import { Building2, Mail, MessageCircle, UserRound } from "lucide-react";
+import { ArrowRight, CircleHelp, HandHelping, Handshake, MessageCircle, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import Container from "../../components/shared/Container";
-import { PublicHero, SectionHeading } from "../../features/public/components/PublicPrimitives";
+import { browseCardClass } from "../../features/public/components/BrowseCard.styles";
 import PublicPageMeta from "../../features/public/seo/PublicPageMeta";
+import { ROUTER_URL } from "../../routes/router.const";
 
-export default function ContactPage(){
-  return <>
-    <PublicPageMeta
-      title="Liên hệ JobFree"
-      description="Chọn hướng phù hợp để tìm hiểu về pilot, quy trình nhận ca hoặc cách JobFree hoạt động. Kênh gửi trực tuyến hiện chưa được xác nhận."
-      canonicalPath="/contact"
-    />
-    <PublicHero eyebrow="Liên hệ JobFree" title={<>Có câu hỏi?<br/><span className="text-ink-amber">Nói chuyện với JobFree.</span></>} description="Chọn đúng hướng để tìm hiểu về pilot, quy trình nhận ca hoặc cách JobFree vận hành." primaryLabel="Dành cho doanh nghiệp" primaryTo="/employers" secondaryLabel="Dành cho Worker" secondaryTo="/workers" visual={<ContactVisual/>}/>
-    <section id="content" className="bg-white py-section-y"><Container><SectionHeading eyebrow="Chọn hướng hỗ trợ" title="Bạn đang tìm hiểu với vai trò nào?"/><div className="grid gap-4 md:grid-cols-2">
-      <article className="rounded-card border-2 border-ink bg-brand-yellow p-6 sm:p-8"><Building2 size={28} aria-hidden="true"/><h2 className="mt-7 text-title-sub font-black text-ink">Doanh nghiệp</h2><p className="mt-3 max-w-[48ch] text-body-sm leading-relaxed text-ink-soft">Cần người, muốn tham gia pilot hoặc muốn tìm hiểu cách JobFree vận hành.</p><Link to="/employers" className="mt-6 inline-flex min-h-11 items-center rounded-pill border border-ink bg-ink px-5 py-2 text-body-sm font-black text-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">Tìm hiểu cho doanh nghiệp <span aria-hidden="true">→</span></Link></article>
-      <article className="rounded-card border border-ink/15 bg-surface-cream p-6 sm:p-8"><UserRound size={28} aria-hidden="true"/><h2 className="mt-7 text-title-sub font-black text-ink">Worker</h2><p className="mt-3 max-w-[48ch] text-body-sm leading-relaxed text-ink-soft">Muốn đăng ký nhận việc hoặc cần hỗ trợ về quy trình trước, trong và sau ca.</p><Link to="/workers" className="mt-6 inline-flex min-h-11 items-center rounded-pill border border-ink/15 bg-white px-5 py-2 text-body-sm font-black text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">Tìm hiểu cho Worker <span aria-hidden="true">→</span></Link></article>
-    </div></Container></section>
-    <section className="bg-surface-cream py-section-y"><Container className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start"><div><SectionHeading eyebrow="Để lại thông tin" title="Đội JobFree sẽ kết nối khi kênh pilot sẵn sàng." description="Biểu mẫu này hiện chỉ là giao diện. Chưa có chức năng gửi trực tuyến."/><div className="flex gap-3 rounded-xl border border-brand-amber/25 bg-brand-yellow-muted/60 p-4 text-body-xs font-semibold leading-relaxed text-ink"><MessageCircle className="mt-0.5 shrink-0" size={18} aria-hidden="true"/><p>Đang trong giai đoạn pilot. Chưa có kênh gửi trực tuyến được xác nhận; không nhập thông tin nhạy cảm vào biểu mẫu này.</p></div></div>
-      <form className="rounded-card border border-ink/15 bg-white p-5 sm:p-8" aria-describedby="contact-notice"><p id="contact-notice" className="mb-6 text-body-sm font-bold text-ink">Thông tin liên hệ</p><div className="grid gap-5 sm:grid-cols-2">
-        <label className="block sm:col-span-2"><span className="mb-2 block text-body-xs font-black text-ink">Bạn là</span><select defaultValue="" className="min-h-12 w-full rounded-xl border border-ink/20 bg-white px-4 text-body-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"><option value="" disabled>Chọn vai trò</option><option>Doanh nghiệp</option><option>Worker</option><option>Đối tác</option><option>Khác</option></select></label>
-        <label className="block"><span className="mb-2 block text-body-xs font-black text-ink">Họ tên</span><input type="text" autoComplete="name" className="min-h-12 w-full rounded-xl border border-ink/20 px-4 text-body-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" placeholder="Tên của bạn"/></label>
-        <label className="block"><span className="mb-2 block text-body-xs font-black text-ink">Số điện thoại</span><input type="tel" autoComplete="tel" inputMode="tel" className="min-h-12 w-full rounded-xl border border-ink/20 px-4 text-body-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" placeholder="Số điện thoại liên hệ"/></label>
-        <label className="block sm:col-span-2"><span className="mb-2 block text-body-xs font-black text-ink">Email</span><input type="email" autoComplete="email" className="min-h-12 w-full rounded-xl border border-ink/20 px-4 text-body-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" placeholder="you@example.com"/></label>
-        <label className="block sm:col-span-2"><span className="mb-2 block text-body-xs font-black text-ink">Nội dung</span><textarea rows={4} className="w-full resize-y rounded-xl border border-ink/20 px-4 py-3 text-body-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" placeholder="Bạn muốn tìm hiểu điều gì?"/></label>
-      </div><button type="button" disabled className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-ink/35 px-6 py-3 text-body-sm font-black text-white sm:w-auto">Chưa mở gửi trực tuyến</button><p className="mt-3 text-body-xs text-ink-muted">Nút gửi sẽ được kết nối khi API liên hệ được xác nhận.</p></form>
-    </Container></section>
-  </>;
+const routes = ROUTER_URL.PUBLIC;
+const container = "mx-auto max-w-wide";
+
+const options = [
+  {
+    title: "Cần người hỗ trợ",
+    description: "Xem cách chuẩn bị yêu cầu giao hàng hộ, mua hàng hộ hoặc phụ chuyển trọ.",
+    icon: HandHelping,
+    to: routes.EMPLOYERS,
+  },
+  {
+    title: "Trở thành bạn đồng hành",
+    description: "Tìm hiểu cách đăng ký, chọn việc và chuẩn bị trước khi nhận.",
+    icon: UserRound,
+    to: routes.WORKERS,
+  },
+  {
+    title: "Câu hỏi thường gặp",
+    description: "Xem giải đáp về việc xác nhận, bàn giao và thanh toán.",
+    icon: CircleHelp,
+    to: routes.FAQ,
+  },
+  {
+    title: "Hợp tác với JobFree",
+    description: "Tìm hiểu các hướng hợp tác dành cho tổ chức và cộng đồng.",
+    icon: Handshake,
+    to: routes.PARTNERS,
+  },
+] as const;
+
+export default function ContactPage() {
+  return (
+    <>
+      <PublicPageMeta
+        title="Liên hệ JobFree"
+        description="Tìm hướng dẫn về dịch vụ, cách trở thành bạn đồng hành và cơ hội hợp tác với JobFree."
+        canonicalPath={routes.CONTACT}
+      />
+      <section className="border-b border-ink/10 bg-surface-cream pt-nav-h">
+        <Container className={`${container} py-12 sm:py-16`}>
+          <h1 className="text-balance text-title-section font-bold leading-[1.12]">Liên hệ JobFree</h1>
+          <p className="mt-4 max-w-[54ch] text-pretty text-body text-ink-soft">
+            Bạn cần người phụ việc, muốn nhận việc hay tìm hiểu về hợp tác? Chọn nội dung phù hợp bên dưới.
+          </p>
+        </Container>
+      </section>
+
+      <section id="content" aria-labelledby="contact-topics" className="scroll-mt-nav-h bg-white">
+        <Container className={`${container} py-10 sm:py-14`}>
+          <h2 id="contact-topics" className="text-title-sub font-semibold">Bạn cần tìm hiểu điều gì?</h2>
+          <ul className="mt-5 grid gap-4 md:grid-cols-2">
+            {options.map(({ title, description, icon: Icon, to }) => (
+              <li key={to}>
+                <Link to={to} className={`${browseCardClass} grid h-full grid-cols-[auto_1fr_auto] items-start gap-3 p-4 sm:p-6`}>
+                  <span className="grid size-10 place-items-center rounded-lg bg-brand-yellow-muted" aria-hidden="true"><Icon size={21} /></span>
+                  <div>
+                    <h3 className="text-lg font-semibold group-hover:underline group-hover:underline-offset-4">{title}</h3>
+                    <p className="mt-2 text-pretty text-body-sm text-ink-soft">{description}</p>
+                  </div>
+                  <ArrowRight size={17} className="mt-1 text-ink-soft" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      <section aria-labelledby="contact-status" className="border-y border-ink/10 bg-surface-sand">
+        <Container className={`${container} flex items-start gap-3 py-7 sm:py-8`}>
+          <MessageCircle size={22} className="mt-1 shrink-0 text-ink-amber" aria-hidden="true" />
+          <div>
+            <h2 id="contact-status" className="text-lg font-semibold">Kênh gửi trực tuyến đang được chuẩn bị</h2>
+            <p className="mt-2 max-w-[60ch] text-body-sm text-ink-soft">
+              Bạn có thể xem các hướng dẫn ở trên trong lúc JobFree cập nhật kênh liên hệ chính thức.
+            </p>
+          </div>
+        </Container>
+      </section>
+    </>
+  );
 }
-
-function ContactVisual(){return <div className="rounded-[28px] border-2 border-ink bg-surface-navy p-6 text-white shadow-[0_10px_0_#101010] sm:p-8"><div className="flex items-center gap-4"><span className="grid h-12 w-12 place-items-center rounded-full bg-brand-yellow text-ink"><MessageCircle size={22} aria-hidden="true"/></span><div><p className="text-body-xs font-bold text-white/55">JOBFREE PILOT</p><h2 className="mt-1 text-title-sub font-black">Bắt đầu từ cuộc trò chuyện</h2></div></div><div className="mt-7 space-y-3"><div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-4"><Building2 className="mt-0.5 text-brand-yellow" size={19} aria-hidden="true"/><p className="text-body-sm font-semibold">Nhu cầu tuyển ca và khu vực hoạt động</p></div><div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-4"><UserRound className="mt-0.5 text-brand-yellow" size={19} aria-hidden="true"/><p className="text-body-sm font-semibold">Nhóm công việc và thời gian bạn có thể làm</p></div><div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-4"><Mail className="mt-0.5 text-brand-yellow" size={19} aria-hidden="true"/><p className="text-body-sm font-semibold">Câu hỏi về quy trình JobFree</p></div></div></div>}

@@ -1,4 +1,4 @@
-import { AdminApiError } from "../../api/admin/adminApiClient.ts";
+import { AdminApiError } from "@/api/admin/adminApiClient.ts";
 
 export const IDENTITY_REVEAL_DISPLAY_MS = 60_000;
 

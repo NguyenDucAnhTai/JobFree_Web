@@ -9,7 +9,7 @@ const CustomerSupportDashboardPage = lazy(
   () => import("../../pages/customer-support/CustomerSupportDashboard.page"),
 );
 const IdentityReviewPage = lazy(
-  () => import("../../features/identity-review/IdentityReview.page"),
+  () => import("../../pages/customer-support/identity-review/IdentityReview.page"),
 );
 
 export default function CustomerSupportRoute() {

@@ -9,10 +9,10 @@ const AdminSystemDashboardPage = lazy(
   () => import("../../pages/admin-system/AdminSystemDashboard.page"),
 );
 const IdentityReviewPage = lazy(
-  () => import("../../features/identity-review/IdentityReview.page"),
+  () => import("../../pages/admin-system/identity-review/IdentityReview.page"),
 );
 const UserManagementPage = lazy(
-  () => import("../../features/user-management/UserManagement.page"),
+  () => import("../../pages/admin-system/user-management/UserManagement.page"),
 );
 
 export default function AdminSystemRoute() {

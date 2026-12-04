@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AdminApiError } from "../../api/admin/adminApiClient.ts";
+import { AdminApiError } from "@/api/admin/adminApiClient.ts";
 import {
   AdminAsyncState,
   AdminDataTable,
@@ -10,15 +10,14 @@ import {
   AdminTableToolbar,
   formatAdminDateTime,
   type AdminTableColumn,
-} from "../../components/admin";
-import { AdminSelectFilter } from "../../components/admin/AdminFilterBar";
-import { Badge, Tabs } from "../../components/ui/admin-controls";
-import { Button } from "../../components/ui/button";
-import { isCurrentAuthorization, useAuthStore } from "../../stores";
-import { identityReviewApi } from "./identity-review.api";
-import type { IdentityReviewItem } from "./identity-review.api";
-import { IdentityReviewRevealDialog } from "./IdentityReviewRevealDialog";
-import type { IdentityReviewDecision } from "./identity-review.api";
+} from "@/components/admin";
+import { AdminSelectFilter } from "@/components/admin/AdminFilterBar";
+import { Badge, Tabs } from "@/components/ui/admin-controls";
+import { Button } from "@/components/ui/button";
+import { isCurrentAuthorization, useAuthStore } from "@/stores";
+import { getIdentityReviewsUseCase } from "./usecases";
+import type { IdentityReviewItem, IdentityReviewDecision } from "./models/identity-review.model";
+import { IdentityReviewRevealDialog } from "./components/IdentityReviewRevealDialog";
 import {
   createIdentityReviewRequestLifecycle,
   isIdentityReviewPageAttemptCurrent,
@@ -26,7 +25,7 @@ import {
   nextIdentityReviewCursors,
   previousIdentityReviewCursors,
   resetIdentityReviewCursors,
-} from "./identity-review.pagination";
+} from "./usecases/identityReviewPagination.usecase";
 
 const statuses = [
   { value: "pending_review", label: "Chờ duyệt" },
@@ -112,7 +111,7 @@ function IdentityReviewQueue({ scope, authorized }: { scope: string; authorized:
   useEffect(() => {
     if (!authorized || !scope) return;
     const request = requestLifecycle.current.begin(scope);
-    void identityReviewApi.list({
+    void getIdentityReviewsUseCase({
       status: filterStatus as "pending_review" | "approved" | "rejected",
       ...(role === "all" ? {} : { role: role as "worker" | "employer" }),
       ...(cursor ? { cursor } : {}),

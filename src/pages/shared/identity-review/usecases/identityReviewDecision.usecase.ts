@@ -1,5 +1,5 @@
-import { AdminApiError } from "../../api/admin/adminApiClient.ts";
-import type { IdentityReviewDecision } from "./identity-review.api.ts";
+import { AdminApiError } from "@/api/admin/adminApiClient.ts";
+import type { IdentityReviewDecision } from "../models/identity-review.model.ts";
 
 export type IdentityReviewDecisionContext = {
   actorId: string;

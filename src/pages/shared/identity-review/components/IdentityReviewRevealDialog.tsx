@@ -2,52 +2,40 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
-import { AdminApiError } from "../../api/admin/adminApiClient.ts";
-import { formatAdminDateTime } from "../../components/admin";
-import { AdminDialog } from "../../components/admin/AdminDialog";
-import { AdminFormActions, AdminFormField } from "../../components/admin/AdminFormField";
-import { Button } from "../../components/ui/button";
-import { Textarea } from "../../components/ui/admin-controls";
-import type { IdentityReviewItem } from "./identity-review.api";
-import { identityReviewApi, identityReviewRevealReasonSchema, type IdentityReviewDecision } from "./identity-review.api";
+import { AdminApiError } from "@/api/admin/adminApiClient.ts";
+import { formatAdminDateTime, AdminDialog, AdminFormActions, AdminFormField } from "@/components/admin";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/admin-controls";
+import { revealIdentityReviewUseCase } from "../usecases/revealIdentityReview.usecase";
+import { decideIdentityReviewUseCase } from "../usecases/decideIdentityReview.usecase";
+import type { IdentityReviewItem, IdentityReviewDecision } from "../models/identity-review.model";
+import {
+  identityReviewDecisionFormSchema,
+  identityReviewReasonFormSchema,
+  type IdentityReviewDecisionFormInput,
+  type IdentityReviewDecisionFormValues,
+  type IdentityReviewReasonFormInput,
+  type IdentityReviewReasonFormValues,
+} from "../schemas/identity-review.schema";
 import {
   createIdentityReviewDecisionLifecycle,
   getSafeIdentityReviewDecisionFailure,
   type IdentityReviewDecisionContext,
-} from "./identity-review.decision";
+} from "../usecases/identityReviewDecision.usecase";
 import {
   getIdentityRevealRemainingMs,
   getSafeIdentityRevealFailure,
   IDENTITY_REVEAL_DISPLAY_MS,
   createIdentityRevealAttemptLifecycle,
   createIdentityRevealTimer,
-} from "./identity-review.reveal";
-import { canRevealIdentityReview } from "./identity-review.pagination";
-import { isCurrentAuthorization, useAuthStore } from "../../stores";
+} from "../usecases/identityReveal.usecase";
+import { canRevealIdentityReview } from "../usecases/identityReviewPagination.usecase";
+import { isCurrentAuthorization, useAuthStore } from "@/stores";
 
-const reasonFormSchema = z.object({ reason: identityReviewRevealReasonSchema });
-type ReasonFormInput = z.input<typeof reasonFormSchema>;
-type ReasonFormValues = z.output<typeof reasonFormSchema>;
-const decisionFormSchema = z.object({
-  decision: z.enum(["approve", "reject"]).nullable(),
-  reason: z.string(),
-}).superRefine(({ decision, reason }, context) => {
-  const normalized = reason.trim();
-  if (!decision) {
-    context.addIssue({ code: "custom", path: ["decision"], message: "Hãy chọn phê duyệt hoặc từ chối." });
-  }
-  if (decision === "reject" && normalized.length === 0) {
-    context.addIssue({ code: "custom", path: ["reason"], message: "Lý do từ chối là bắt buộc." });
-  } else if (normalized.length > 0 && (normalized.length < 5 || normalized.length > 300)) {
-    context.addIssue({ code: "custom", path: ["reason"], message: "Lý do cần từ 5 đến 300 ký tự sau khi bỏ khoảng trắng." });
-  }
-}).transform(({ decision, reason }) => ({
-  decision,
-  ...(reason.trim() ? { reason: reason.trim() } : {}),
-}));
-type DecisionFormInput = z.input<typeof decisionFormSchema>;
-type DecisionFormValues = z.output<typeof decisionFormSchema>;
+type ReasonFormInput = IdentityReviewReasonFormInput;
+type ReasonFormValues = IdentityReviewReasonFormValues;
+type DecisionFormInput = IdentityReviewDecisionFormInput;
+type DecisionFormValues = IdentityReviewDecisionFormValues;
 type DecisionStage = "idle" | "editing" | "confirming" | "submitting" | "uncertain" | "conflict";
 const statusLabels: Record<IdentityReviewItem["status"], string> = {
   pending_review: "Chờ duyệt",
@@ -94,13 +82,13 @@ export function IdentityReviewRevealDialog({
     reset,
     formState: { errors },
   } = useForm<ReasonFormInput, unknown, ReasonFormValues>({
-    resolver: zodResolver(reasonFormSchema),
+    resolver: zodResolver(identityReviewReasonFormSchema),
     mode: "onSubmit",
     defaultValues: { reason: "" },
   });
   const reason = useWatch({ control, name: "reason", defaultValue: "" });
   const decisionForm = useForm<DecisionFormInput, unknown, DecisionFormValues>({
-    resolver: zodResolver(decisionFormSchema),
+    resolver: zodResolver(identityReviewDecisionFormSchema),
     mode: "onSubmit",
     defaultValues: { decision: null, reason: "" },
   });
@@ -159,7 +147,7 @@ export function IdentityReviewRevealDialog({
     setFailure(null);
     setView("pending");
     try {
-      const data = await identityReviewApi.reveal(item.submissionId, values.reason, attempt.signal);
+      const data = await revealIdentityReviewUseCase(item.submissionId, values.reason, attempt.signal);
       if (!attempt.isCurrent(getCurrentScope())) return;
       setRevealed(data);
       reset({ reason: "" });
@@ -248,7 +236,7 @@ export function IdentityReviewRevealDialog({
     setDecisionStage("submitting");
     setDecisionFailure(null);
     try {
-      const result = await identityReviewApi.decide(
+      const result = await decideIdentityReviewUseCase(
         attempt.submissionId,
         { decision: attempt.decision, ...(attempt.reason ? { reason: attempt.reason } : {}) },
         attempt.idempotencyKey,
@@ -293,7 +281,7 @@ export function IdentityReviewRevealDialog({
 
   async function confirmDecision() {
     if (decisionStage !== "confirming" || !currentPageFreshForDecision()) return;
-    const parsed = decisionFormSchema.safeParse(decisionForm.getValues());
+    const parsed = identityReviewDecisionFormSchema.safeParse(decisionForm.getValues());
     if (!parsed.success || !parsed.data.decision) {
       await decisionForm.trigger();
       return;

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { RotateCw } from "lucide-react";
-import { AdminApiError } from "../../api/admin/adminApiClient.ts";
+import { AdminApiError } from "@/api/admin/adminApiClient.ts";
 import {
   AdminAsyncState,
   AdminDataTable,
@@ -12,14 +12,15 @@ import {
   AdminSelectFilter,
   AdminTableSkeleton,
   AdminTableToolbar,
-} from "../../components/admin";
-import type { AdminSorting, AdminTableColumn } from "../../components/admin";
-import { Badge } from "../../components/ui/admin-controls";
-import { Button } from "../../components/ui/button";
-import { isCurrentAuthorization, useAuthStore } from "../../stores";
-import { UserDetailDialog } from "./UserDetailDialog";
-import { userManagementApi } from "./user-management.api";
-import type { UserItem, UserManagementQuery } from "./user-management.api";
+} from "@/components/admin";
+import type { AdminSorting, AdminTableColumn } from "@/components/admin";
+import { Badge } from "@/components/ui/admin-controls";
+import { Button } from "@/components/ui/button";
+import { isCurrentAuthorization, useAuthStore } from "@/stores";
+import { UserDetailDialog } from "./components/UserDetailDialog";
+import { userStateLabels, userStateVariants, verificationStateLabels } from "./models/user-management.model";
+import { getUsersUseCase } from "./usecases";
+import type { UserItem, UserManagementQuery } from "@/services/admin/user.service";
 
 const roleOptions = [
   { value: "all", label: "Tất cả vai trò" },
@@ -40,23 +41,6 @@ const verificationOptions = [
   { value: "VERIFIED", label: "Đã xác minh" },
   { value: "REJECTED", label: "Không đạt xác minh" },
 ];
-const stateLabels: Record<UserItem["state"], string> = {
-  ACTIVE: "Đang hoạt động",
-  SUSPENDED: "Tạm khóa",
-  BLOCKED: "Đã chặn",
-};
-const stateVariants: Record<UserItem["state"], "success" | "warning" | "danger"> = {
-  ACTIVE: "success",
-  SUSPENDED: "warning",
-  BLOCKED: "danger",
-};
-const verificationLabels: Record<UserItem["verificationState"], string> = {
-  PENDING: "Chờ xác minh",
-  IN_REVIEW: "Đang xem xét",
-  NEEDS_INFORMATION: "Cần bổ sung thông tin",
-  VERIFIED: "Đã xác minh",
-  REJECTED: "Không đạt xác minh",
-};
 
 export default function UserManagementPage() {
   const authStatus = useAuthStore((state) => state.status);
@@ -74,7 +58,7 @@ export default function UserManagementPage() {
   const [verificationState, setVerificationState] = useState("all");
   const [reload, setReload] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const [result, setResult] = useState<{ key: string; data: Awaited<ReturnType<typeof userManagementApi.list>> } | null>(null);
+  const [result, setResult] = useState<{ key: string; data: Awaited<ReturnType<typeof getUsersUseCase>> } | null>(null);
   const [error, setError] = useState<{ key: string; error: AdminApiError } | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [detailReload, setDetailReload] = useState(0);
@@ -97,7 +81,7 @@ export default function UserManagementPage() {
     if (!authorized) return;
     const controller = new AbortController();
     const key = JSON.stringify(query);
-    void userManagementApi.list(query, controller.signal).then((data) => {
+    void getUsersUseCase(query, controller.signal).then((data) => {
       if (controller.signal.aborted) return;
       setResult({ key, data });
       setError((current) => current?.key === key ? null : current);
@@ -113,8 +97,8 @@ export default function UserManagementPage() {
   const columns = useMemo<readonly AdminTableColumn<UserItem>[]>(() => [
     { id: "name", header: "Người dùng", cell: (item) => <div className="min-w-44"><p className="font-semibold text-[var(--admin-foreground)]">{item.identity.displayName}</p><p className="text-xs text-[var(--admin-muted)]">{item.identity.emailMasked ?? item.identity.phoneMasked ?? "Chưa có thông tin liên hệ"}</p></div> },
     { id: "role", header: "Vai trò", cell: (item) => item.identity.role === "WORKER" ? "Người lao động" : "Nhà tuyển dụng" },
-    { id: "state", header: "Tài khoản", cell: (item) => <Badge variant={stateVariants[item.state]}>{stateLabels[item.state]}</Badge> },
-    { id: "verification", header: "Xác minh", cell: (item) => verificationLabels[item.verificationState] },
+    { id: "state", header: "Tài khoản", cell: (item) => <Badge variant={userStateVariants[item.state]}>{userStateLabels[item.state]}</Badge> },
+    { id: "verification", header: "Xác minh", cell: (item) => verificationStateLabels[item.verificationState] },
     { id: "jobs", header: "Số ca", align: "end", cell: (item) => <span className="tabular-nums">{item.jobCount.toLocaleString("vi-VN")}</span> },
     { id: "rating", header: "Đánh giá", align: "end", cell: (item) => item.rating === null ? "Chưa có" : item.rating.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) },
     { id: "createdAt", header: "Ngày đăng ký", sortKey: "createdAt", cell: (item) => <time dateTime={item.registeredAt}>{new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" }).format(new Date(item.registeredAt))}</time> },

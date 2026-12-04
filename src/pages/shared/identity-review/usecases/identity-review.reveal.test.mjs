@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { AdminApiError } from "../../api/admin/adminApiClient.ts";
-import { createIdentityReviewApi } from "./identity-review.api.ts";
+import { AdminApiError } from "../../../../api/admin/adminApiClient.ts";
+import { createIdentityReviewService } from "../../../../services/admin/identity-review.service.ts";
 import {
   getIdentityRevealRemainingMs,
   getSafeIdentityRevealFailure,
   IDENTITY_REVEAL_DISPLAY_MS,
   createIdentityRevealAttemptLifecycle,
   createIdentityRevealTimer,
-} from "./identity-review.reveal.ts";
-import { canRevealIdentityReview, isIdentityReviewPageAttemptCurrent } from "./identity-review.pagination.ts";
+} from "./identityReveal.usecase.ts";
+import { canRevealIdentityReview, isIdentityReviewPageAttemptCurrent } from "./identityReviewPagination.usecase.ts";
 
 const submissionId = "11111111-1111-4111-8111-111111111111";
 const fakeIdentity = { submissionId, fullName: "SYNTHETIC TEST USER", idNumber: "000000000000", dateOfBirth: "2000-01-31" };
@@ -18,9 +18,9 @@ const envelope = { data: fakeIdentity, meta: { traceId: "trace-test_123", genera
 
 test("IDR-002 sends one exact POST with a trimmed reason, abort signal, and no idempotency key", async () => {
   const calls = [];
-  const api = createIdentityReviewApi({ request: async (...args) => { calls.push(args); return envelope; } });
+  const api = createIdentityReviewService({ request: async (...args) => { calls.push(args); return envelope; } });
   const signal = new AbortController().signal;
-  assert.deepEqual(await api.reveal(submissionId, "  verify account ownership  ", signal), fakeIdentity);
+  assert.deepEqual(await api.revealIdentityReview(submissionId, "  verify account ownership  ", signal), fakeIdentity);
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], "POST");
   assert.equal(calls[0][1], `identity-reviews/${submissionId}/reveal`);
@@ -31,7 +31,7 @@ test("IDR-002 sends one exact POST with a trimmed reason, abort signal, and no i
 
 test("IDR-002 rejects invalid IDs and trimmed reasons before dispatch", async () => {
   let calls = 0;
-  const api = createIdentityReviewApi({ request: async () => { calls += 1; return envelope; } });
+  const api = createIdentityReviewService({ request: async () => { calls += 1; return envelope; } });
   for (const [id, reason] of [
     ["not-a-uuid", "valid reason"],
     [submissionId, undefined],
@@ -39,7 +39,7 @@ test("IDR-002 rejects invalid IDs and trimmed reasons before dispatch", async ()
     [submissionId, "x".repeat(301)],
     [submissionId, `  ${"x".repeat(301)}  `],
   ]) {
-    await assert.rejects(api.reveal(id, reason), (error) => error instanceof AdminApiError && error.kind === "validation");
+    await assert.rejects(api.revealIdentityReview(id, reason), (error) => error instanceof AdminApiError && error.kind === "validation");
   }
   assert.equal(calls, 0);
 });
@@ -52,16 +52,16 @@ test("IDR-002 rejects malformed and mismatched responses without retaining raw i
     { ...envelope, data: { fullName: "SYNTHETIC TEST USER" } },
   ];
   for (const body of bodies) {
-    const api = createIdentityReviewApi({ request: async () => body });
-    await assert.rejects(api.reveal(submissionId, "valid reason"), (error) =>
+    const api = createIdentityReviewService({ request: async () => body });
+    await assert.rejects(api.revealIdentityReview(submissionId, "valid reason"), (error) =>
       error instanceof AdminApiError && error.kind === "invalid-response" && error.responseData === undefined && !error.message.includes(fakeIdentity.idNumber));
   }
 });
 
 test("IDR-002 does not retry after transport failure", async () => {
   let calls = 0;
-  const api = createIdentityReviewApi({ request: async () => { calls += 1; throw new AdminApiError("safe", "timeout"); } });
-  await assert.rejects(api.reveal(submissionId, "valid reason"));
+  const api = createIdentityReviewService({ request: async () => { calls += 1; throw new AdminApiError("safe", "timeout"); } });
+  await assert.rejects(api.revealIdentityReview(submissionId, "valid reason"));
   assert.equal(calls, 1);
 });
 
@@ -160,8 +160,8 @@ test("page attempt revision blocks A-to-B-to-A stale rows, refresh selection and
 });
 
 test("component binds attempts to keyed query revisions and limits reveal to pending rows", async () => {
-  const page = await readFile(new URL("./IdentityReview.page.tsx", import.meta.url), "utf8");
-  const dialog = await readFile(new URL("./IdentityReviewRevealDialog.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../IdentityReview.page.tsx", import.meta.url), "utf8");
+  const dialog = await readFile(new URL("../components/IdentityReviewRevealDialog.tsx", import.meta.url), "utf8");
   assert.match(page, /key=\{`\$\{scope\}:\$\{queryKey\}:\$\{requestRevision\}:\$\{selected\.submissionId\}`\}/);
   assert.match(page, /disabled=\{!currentPageFresh\}/);
   assert.match(page, /setRequestRevision\(\(revision\) => revision \+ 1\)/);
@@ -184,13 +184,13 @@ test("display expiry uses a deadline and remains bounded at zero", () => {
 });
 
 test("dialog reveals only after explicit form submission and does not persist or log identity data", async () => {
-  const source = await readFile(new URL("./IdentityReviewRevealDialog.tsx", import.meta.url), "utf8");
+  const source = await readFile(new URL("../components/IdentityReviewRevealDialog.tsx", import.meta.url), "utf8");
   assert.match(source, /onSubmit=\{submitReveal\}/);
   assert.match(source, /function submitReveal\(event: FormEvent<HTMLFormElement>\)[\s\S]*?handleSubmit\(reveal\)\(event\)/);
-  assert.match(source, /identityReviewApi\.reveal\(item\.submissionId, values\.reason, attempt\.signal\)/);
+  assert.match(source, /revealIdentityReviewUseCase\(item\.submissionId, values\.reason, attempt\.signal\)/);
   assert.match(source, /view === "revealed" && revealed/);
   assert.match(source, /attemptLifecycle\.current\.invalidate\(\)/);
   assert.match(source, /visibilitychange/);
   assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|console\.(log|error)|dangerouslySetInnerHTML|navigator\.clipboard/);
-  assert.doesNotMatch(source, /identityReviewApi\.reveal\([^)]*\)\s*;\s*useEffect/);
+  assert.doesNotMatch(source, /revealIdentityReviewUseCase\([^)]*\)\s*;\s*useEffect/);
 });

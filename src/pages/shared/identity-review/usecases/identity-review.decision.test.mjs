@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { AdminApiError } from "../../api/admin/adminApiClient.ts";
+import { AdminApiError } from "../../../../api/admin/adminApiClient.ts";
 import {
   createIdentityReviewDecisionLifecycle,
   getSafeIdentityReviewDecisionFailure,
   sameIdentityReviewDecisionIntent,
-} from "./identity-review.decision.ts";
+} from "./identityReviewDecision.usecase.ts";
 
 const key = "33333333-3333-4333-8333-333333333333";
 const intent = {
@@ -105,8 +105,8 @@ test("failure mapping distinguishes conflict and uncertain result without exposi
 });
 
 test("shared dialog wires explicit confirmation, same-key retry, stale-scope guard, and reveal cleanup", async () => {
-  const dialog = await readFile(new URL("./IdentityReviewRevealDialog.tsx", import.meta.url), "utf8");
-  const page = await readFile(new URL("./IdentityReview.page.tsx", import.meta.url), "utf8");
+  const dialog = await readFile(new URL("../components/IdentityReviewRevealDialog.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../IdentityReview.page.tsx", import.meta.url), "utf8");
   assert.ok(dialog.includes('decisionStage !== "confirming" || !currentPageFreshForDecision()'));
   assert.ok(dialog.includes("decisionLifecycle.current.begin(context)"));
   assert.ok(dialog.includes("lease.markUncertain()"));

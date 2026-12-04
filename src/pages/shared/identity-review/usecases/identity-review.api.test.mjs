@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { AdminApiError } from "../../api/admin/adminApiClient.ts";
-import { createIdentityReviewApi } from "./identity-review.api.ts";
+import { AdminApiError } from "../../../../api/admin/adminApiClient.ts";
+import { createIdentityReviewService } from "../../../../services/admin/identity-review.service.ts";
 import {
   createIdentityReviewRequestLifecycle,
   getSelectedIdentityReview,
@@ -11,7 +11,7 @@ import {
   nextIdentityReviewCursors,
   previousIdentityReviewCursors,
   resetIdentityReviewCursors,
-} from "./identity-review.pagination.ts";
+} from "./identityReviewPagination.usecase.ts";
 
 const item = {
   submissionId: "d9a13e5c-8c20-4d1a-89c1-a1b2c3d4e5f6",
@@ -30,9 +30,9 @@ const envelope = { data: { items: [item], nextCursor: "opaque-next" }, meta: { t
 
 test("IDR list sends only the contract GET with defaults and returns parsed masked items", async () => {
   const calls = [];
-  const api = createIdentityReviewApi({ request: async (...args) => { calls.push(args); return envelope; } });
+  const api = createIdentityReviewService({ request: async (...args) => { calls.push(args); return envelope; } });
   const signal = new AbortController().signal;
-  const result = await api.list({}, signal);
+  const result = await api.getIdentityReviews({}, signal);
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], "GET");
   assert.equal(calls[0][1], "identity-reviews");
@@ -43,14 +43,14 @@ test("IDR list sends only the contract GET with defaults and returns parsed mask
 
 test("IDR list passes role, cursor, status and limit without changing the opaque cursor", async () => {
   let request;
-  const api = createIdentityReviewApi({ request: async (...args) => { request = args; return envelope; } });
-  await api.list({ status: "approved", role: "employer", cursor: "opaque/%2F", limit: 100 });
+  const api = createIdentityReviewService({ request: async (...args) => { request = args; return envelope; } });
+  await api.getIdentityReviews({ status: "approved", role: "employer", cursor: "opaque/%2F", limit: 100 });
   assert.deepEqual(request[2].params, { status: "approved", role: "employer", cursor: "opaque/%2F", limit: 100 });
 });
 
 test("IDR list rejects malformed success payloads without exposing validation details", async () => {
-  const api = createIdentityReviewApi({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, maskedIdNumber: 123 }] } }) });
-  await assert.rejects(api.list({}), (error) => error instanceof AdminApiError && error.kind === "invalid-response" && !error.message.includes("123"));
+  const api = createIdentityReviewService({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, maskedIdNumber: 123 }] } }) });
+  await assert.rejects(api.getIdentityReviews({}), (error) => error instanceof AdminApiError && error.kind === "invalid-response" && !error.message.includes("123"));
 });
 
 test("IDR list rejects complete identity values and accepts documented masking variations safely", async () => {
@@ -59,8 +59,8 @@ test("IDR list rejects complete identity values and accepts documented masking v
     { maskedIdNumber: "XXX-XXX-123", dateOfBirthMasked: "**-**-1990" },
   ];
   for (const values of accepted) {
-    const api = createIdentityReviewApi({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, ...values }] } }) });
-    assert.equal((await api.list({})).items.length, 1);
+    const api = createIdentityReviewService({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, ...values }] } }) });
+    assert.equal((await api.getIdentityReviews({})).items.length, 1);
   }
 
   for (const values of [
@@ -68,23 +68,23 @@ test("IDR list rejects complete identity values and accepts documented masking v
     { maskedIdNumber: "*********123", dateOfBirthMasked: "01/02/1990" },
     { maskedIdNumber: "*********12", dateOfBirthMasked: "**/**/1990" },
   ]) {
-    const unsafe = createIdentityReviewApi({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, ...values }] } }) });
+    const unsafe = createIdentityReviewService({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, ...values }] } }) });
     await assert.rejects(unsafe.list({}), (error) => error instanceof AdminApiError && error.kind === "invalid-response" && !error.message.includes(values.maskedIdNumber));
   }
 });
 
 test("masked name fields accept legitimate nonempty strings and reject blank values safely", async () => {
-  const valid = createIdentityReviewApi({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, accountFullNameMasked: "T*** U***", idFullNameMasked: "Ng***" }] } }) });
+  const valid = createIdentityReviewService({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, accountFullNameMasked: "T*** U***", idFullNameMasked: "Ng***" }] } }) });
   assert.equal((await valid.list({})).items[0].accountFullNameMasked, "T*** U***");
-  const invalid = createIdentityReviewApi({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, accountFullNameMasked: "   " }] } }) });
+  const invalid = createIdentityReviewService({ request: async () => ({ ...envelope, data: { ...envelope.data, items: [{ ...item, accountFullNameMasked: "   " }] } }) });
   await assert.rejects(invalid.list({}), (error) => error instanceof AdminApiError && error.kind === "invalid-response" && !error.message.includes("   "));
 });
 
 test("IDR list validates filters and page size before sending a request", async () => {
   let calls = 0;
-  const api = createIdentityReviewApi({ request: async () => { calls += 1; return envelope; } });
-  await assert.rejects(api.list({ status: "unknown" }));
-  await assert.rejects(api.list({ limit: 101 }));
+  const api = createIdentityReviewService({ request: async () => { calls += 1; return envelope; } });
+  await assert.rejects(api.getIdentityReviews({ status: "unknown" }));
+  await assert.rejects(api.getIdentityReviews({ limit: 101 }));
   assert.equal(calls, 0);
 });
 
@@ -96,9 +96,9 @@ const decisionKey = "22222222-2222-4222-8222-222222222222";
 
 test("IDR decision sends exact POST, normalized body, UUID idempotency key, and signal", async () => {
   const calls = [];
-  const api = createIdentityReviewApi({ request: async (...args) => { calls.push(args); return decisionEnvelope("reject"); } });
+  const api = createIdentityReviewService({ request: async (...args) => { calls.push(args); return decisionEnvelope("reject"); } });
   const signal = new AbortController().signal;
-  assert.deepEqual(await api.decide(item.submissionId, { decision: "reject", reason: "  Data does not match  " }, decisionKey, signal), {
+  assert.deepEqual(await api.decideIdentityReview(item.submissionId, { decision: "reject", reason: "  Data does not match  " }, decisionKey, signal), {
     submissionId: item.submissionId, status: "rejected",
   });
   assert.equal(calls.length, 1);
@@ -112,30 +112,30 @@ test("IDR decision sends exact POST, normalized body, UUID idempotency key, and 
 test("IDR decision accepts omitted or null optional approval reason and omits a blank reason", async () => {
   for (const request of [{ decision: "approve" }, { decision: "approve", reason: null }, { decision: "approve", reason: "   " }]) {
     let sent;
-    const api = createIdentityReviewApi({ request: async (...args) => { sent = args; return decisionEnvelope("approve"); } });
-    await api.decide(item.submissionId, request, decisionKey);
+    const api = createIdentityReviewService({ request: async (...args) => { sent = args; return decisionEnvelope("approve"); } });
+    await api.decideIdentityReview(item.submissionId, request, decisionKey);
     assert.deepEqual(sent[2].data, { decision: "approve" });
   }
   let sent;
-  const api = createIdentityReviewApi({ request: async (...args) => { sent = args; return decisionEnvelope("approve"); } });
-  await api.decide(item.submissionId, { decision: "approve", reason: "  Checked source  " }, decisionKey);
+  const api = createIdentityReviewService({ request: async (...args) => { sent = args; return decisionEnvelope("approve"); } });
+  await api.decideIdentityReview(item.submissionId, { decision: "approve", reason: "  Checked source  " }, decisionKey);
   assert.deepEqual(sent[2].data, { decision: "approve", reason: "Checked source" });
 });
 
 test("IDR decision validates trimmed rejection reason and the 5-300 character range", async () => {
   let calls = 0;
-  const api = createIdentityReviewApi({ request: async () => { calls += 1; return decisionEnvelope("reject"); } });
+  const api = createIdentityReviewService({ request: async () => { calls += 1; return decisionEnvelope("reject"); } });
   for (const reason of [undefined, null, "  ", " no ", "x".repeat(301)]) {
-    await assert.rejects(api.decide(item.submissionId, { decision: "reject", reason }, decisionKey),
+    await assert.rejects(api.decideIdentityReview(item.submissionId, { decision: "reject", reason }, decisionKey),
       (error) => error instanceof AdminApiError && error.kind === "validation");
   }
-  await api.decide(item.submissionId, { decision: "reject", reason: " " + "x".repeat(300) + " " }, decisionKey);
+  await api.decideIdentityReview(item.submissionId, { decision: "reject", reason: " " + "x".repeat(300) + " " }, decisionKey);
   assert.equal(calls, 1);
 });
 
 test("IDR decision rejects invalid ID, decision, reason, or non-UUID key before dispatch", async () => {
   let calls = 0;
-  const api = createIdentityReviewApi({ request: async () => { calls += 1; return decisionEnvelope("approve"); } });
+  const api = createIdentityReviewService({ request: async () => { calls += 1; return decisionEnvelope("approve"); } });
   for (const [id, request, key] of [
     ["invalid", { decision: "approve" }, decisionKey],
     [item.submissionId, { decision: "maybe" }, decisionKey],
@@ -143,7 +143,7 @@ test("IDR decision rejects invalid ID, decision, reason, or non-UUID key before 
     [item.submissionId, { decision: "approve" }, "not-a-uuid"],
     [item.submissionId, { decision: "approve" }, "00000000-0000-0000-0000-000000000000"],
   ]) {
-    await assert.rejects(api.decide(id, request, key),
+    await assert.rejects(api.decideIdentityReview(id, request, key),
       (error) => error instanceof AdminApiError && error.kind === "validation");
   }
   assert.equal(calls, 0);
@@ -155,29 +155,29 @@ test("IDR decision requires response submission and status to match the confirme
     { ...decisionEnvelope("approve"), data: { ...decisionEnvelope("approve").data, status: "rejected" } },
     { data: { submissionId: item.submissionId, status: "approved" }, meta: {} },
   ]) {
-    const api = createIdentityReviewApi({ request: async () => response });
-    await assert.rejects(api.decide(item.submissionId, { decision: "approve" }, decisionKey),
+    const api = createIdentityReviewService({ request: async () => response });
+    await assert.rejects(api.decideIdentityReview(item.submissionId, { decision: "approve" }, decisionKey),
       (error) => error instanceof AdminApiError && error.kind === "invalid-response" && error.responseData === undefined);
   }
 });
 
 test("IDR decision does not automatically retry after an uncertain transport error", async () => {
   let calls = 0;
-  const api = createIdentityReviewApi({ request: async () => { calls += 1; throw new AdminApiError("safe", "timeout"); } });
-  await assert.rejects(api.decide(item.submissionId, { decision: "approve" }, decisionKey));
+  const api = createIdentityReviewService({ request: async () => { calls += 1; throw new AdminApiError("safe", "timeout"); } });
+  await assert.rejects(api.decideIdentityReview(item.submissionId, { decision: "approve" }, decisionKey));
   assert.equal(calls, 1);
 });
 
 test("IDR list accepts an empty queue and a null next cursor", async () => {
-  const api = createIdentityReviewApi({ request: async () => ({ ...envelope, data: { items: [], nextCursor: null } }) });
-  assert.deepEqual(await api.list({}), { items: [], nextCursor: null });
+  const api = createIdentityReviewService({ request: async () => ({ ...envelope, data: { items: [], nextCursor: null } }) });
+  assert.deepEqual(await api.getIdentityReviews({}), { items: [], nextCursor: null });
 });
 
 test("IDR list rejects missing required cursor metadata and overlong opaque cursors", async () => {
-  const malformed = createIdentityReviewApi({ request: async () => ({ ...envelope, data: { items: [] } }) });
+  const malformed = createIdentityReviewService({ request: async () => ({ ...envelope, data: { items: [] } }) });
   await assert.rejects(malformed.list({}));
-  const api = createIdentityReviewApi({ request: async () => envelope });
-  await assert.rejects(api.list({ cursor: "x".repeat(513) }));
+  const api = createIdentityReviewService({ request: async () => envelope });
+  await assert.rejects(api.getIdentityReviews({ cursor: "x".repeat(513) }));
 });
 
 test("cursor navigation never invents a next page and avoids repeating opaque cursors", () => {
@@ -230,8 +230,8 @@ test("selected masked detail disappears when it is absent from the current page"
 });
 
 test("masked list detail stays page-bound and the decision API is explicit", async () => {
-  const page = await readFile(new URL("./IdentityReview.page.tsx", import.meta.url), "utf8");
-  const apiSource = await readFile(new URL("./identity-review.api.ts", import.meta.url), "utf8");
+  const page = await readFile(new URL("../IdentityReview.page.tsx", import.meta.url), "utf8");
+  const apiSource = await readFile(new URL("../../../../services/admin/identity-review.service.ts", import.meta.url), "utf8");
   assert.match(page, /getSelectedIdentityReview\(currentItems, selectedItem\?\.id \?\? null\)/);
   assert.match(page, /isIdentityReviewPageAttemptCurrent\(selectedItem\?\.key, selectedItem\?\.requestRevision, queryKey, requestRevision\)/);
   assert.match(page, /key=\{`\$\{scope\}:\$\{queryKey\}:\$\{requestRevision\}:\$\{selected\.submissionId\}`\}/);

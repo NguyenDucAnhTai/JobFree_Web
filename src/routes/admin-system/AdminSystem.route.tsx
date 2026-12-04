@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Navigate, Route } from "react-router-dom";
-import { adminSystemMenu, InternalLayout } from "../../layouts";
+import { adminSystemMenu, AdminConsoleLayout } from "../../layouts";
 import { INTERNAL_ROLE } from "../../models";
 import { AuthGuard, RoleGuard } from "../guard";
 import { ROUTER_URL } from "../router.const";
@@ -8,12 +8,15 @@ import { ROUTER_URL } from "../router.const";
 const AdminSystemDashboardPage = lazy(
   () => import("../../pages/admin-system/AdminSystemDashboard.page"),
 );
+const IdentityReviewPage = lazy(
+  () => import("../../features/identity-review/IdentityReviewUnavailable.page"),
+);
 
 export default function AdminSystemRoute() {
   return (
     <Route element={<AuthGuard />}>
       <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} />}>
-        <Route element={<InternalLayout menuItems={adminSystemMenu} />}>
+      <Route element={<AdminConsoleLayout menuItems={adminSystemMenu} />}>
           <Route
             path={ROUTER_URL.ADMIN_SYSTEM.ROOT}
             element={
@@ -24,6 +27,9 @@ export default function AdminSystemRoute() {
             path={ROUTER_URL.ADMIN_SYSTEM.DASHBOARD}
             element={<AdminSystemDashboardPage />}
           />
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="verification.review" />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.IDENTITY_REVIEWS} element={<IdentityReviewPage />} />
+          </Route>
         </Route>
       </Route>
     </Route>

@@ -82,3 +82,100 @@ Complete per-endpoint schema and authorization comparison, per-screen state/acti
 
 - Review decision supplied with Phase 02 R0: `ACCEPT_WITH_LIMITATIONS`; P01-11 and P01-12 accepted, P01-13 accepted as carry-forward. The Phase 01 report preserves the review evidence and the unverified runtime limitation.
 - Phase 02 R0 is in preflight only. Admin/Security owner authorization, Backend clarification/approval for the authentication and multi-role boundaries, SDK dependency approval, and an authorized non-production runtime are not established. No Phase 02 application source was changed; do not treat this note as implementation or authorization to advance.
+
+## Phase 03A checkpoint update
+
+- Phase 02 was deferred by the user; the open authentication, session lifecycle, multi-role and resource-scope findings are carried forward unchanged.
+- Phase 03A implements a small presentation foundation in `src/components/ui` and `src/components/admin`, adopted only by the existing guarded Admin System/Admin Data dashboard pages. There are no new routes, business API integrations, auth changes, or dependency changes.
+- 19 local Node tests pass (15 Phase 01 Foundation tests and 4 formatter tests). `npm run build` passes both Vite builds. Full/targeted lint status and browser verification are reported in `phases/PHASE_03A_REPORT.md`.
+- Phase 03B remains blocked on Phase 02; Phase 04 is not started. No phase self-approval is implied.
+
+## Phase 03A Login UI extension — R0
+
+- Existing `/login` route and `GuestGuard` are preserved; the current placeholder page is extended with JobFree-branded responsive UI.
+- React Hook Form + Zod validate email/password. The shared `Input`, `Button`, and `AdminFormField` are reused. Password is never transformed.
+- No submit callback is connected: valid submission reports Authentication unavailable and does not send credentials, create a session, persist data, navigate, or show success.
+- Future async callback boundary supports pending state and safe mapped errors; no Supabase, mock auth, auth store, route guard, token provider, or Backend behavior was changed.
+- Current installed versions were read from `node_modules`; no package change. Combined suite: 28/28 pass (9 Login schema + 19 existing). `npm run build` passes TypeScript and both Vite modes. Targeted ESLint passes; full lint retains 11 errors across 7 untouched legacy `src/admin/` files.
+- Built-in browser smoke check at 1440, 768, and 375 px showed no horizontal overflow; empty-field errors and unavailable-auth behavior were verified. No real credentials entered. Component tests, Enter-key browser test, and screen-reader test remain NOT_RUN.
+- Phase 02 remains deferred; Phase 03A is still awaiting independent review; Phase 03B and Phase 04 are not started.
+
+## Phase 02 R2 implementation checkpoint
+
+- Implemented the authorized Supabase-to-Backend AUTH-002 authentication boundary, principal validation, single-role fail-closed policy, session lifecycle, guarded portals, capability helpers, sign-out, and session-scoped request cancellation. No Backend, database, public, or business API implementation changed.
+- Local configuration currently fails closed because the Supabase URL is not a project-root URL. The Render readiness request timed out; login, CORS, and deployed authorization remain unverified.
+- Foundation and auth Node tests pass 30/30; build passes both public and Admin. Targeted ESLint passes. Full lint remains at 11 errors in 7 legacy `src/admin/` files.
+- See `phases/PHASE_02_REPORT.md` and `learning/PHASE_02_LEARNING_GUIDE.md`. Phase 02 is `REVIEW_REQUIRED / PARTIAL`; stop before Phase 03B/Phase 04 pending independent review and working local runtime configuration.
+
+## Phase 03A Login UI extension — R0 status reconciliation
+
+The Login UI presentation extension remains as implemented and independently reviewed in `phases/PHASE_03A_LOGIN_UI_REPORT.md`. The earlier statement that its submit path was unconnected/no auth store was true at that checkpoint; Phase 02 R2/R3 subsequently connected and hardened the flow. Do not treat the earlier checkpoint text as current auth behavior or as approval of Phase 02.
+
+## Phase 02 R3 review-fix checkpoint
+
+- Corrected the tracked Supabase URL to its HTTPS project root while preserving the project host and other configured values. No Vite mode-specific overrides were present; no secret pattern was detected. Keep the tracked `.env` out of commits.
+- Auth guards now require current, unexpired verified authorization. Capability helpers fail closed and define empty-list behavior. AUTH-002 bootstrap is the only pre-verification API request; business requests require verified application authorization.
+- Auth mutations are serialized; generation/session-token checks and a persistent logout fence protect against stale login/restore/refresh outcomes. API refresh is limited to 401 and actual Backend `CAPABILITY_REQUIRED`; other 403 and 503 do not replay requests.
+- R3 local regression suite includes the prior Foundation/auth tests and deterministic lifecycle races. See `phases/PHASE_02_REPORT.md` for exact latest counts/build/lint evidence.
+- Render `/health/live` and `/health/ready` GET requests timed out. OPTIONS CORS preflight for `http://localhost:5173` returned 204 with expected values. No manual account login was run while Render GET health was unavailable; user-reported accounts remain pending live verification.
+- `npm audit --json` found 22 vulnerabilities (10 moderate, 11 high, 1 critical); affected versions checked in the baseline lockfile were already present. Critical cross-spawn is under dev-only ESLint; production Axios, React Router, and Zod advisories also require dependency-owner review. No upgrade was applied.
+- Policy: `SINGLE_ROLE_POLICY=CONFIRMED`; `PORTAL_SELECTION=NOT_SUPPORTED`; `PORTAL_SWITCHING=NOT_SUPPORTED`; `BACKEND_SINGLE_ROLE_ENFORCEMENT=UNRESOLVED`; `FE_INVALID_ROLE_ARRAY_HANDLING=FAIL_CLOSED`.
+- State: `REVIEW_REQUIRED / PARTIAL`; stop before Phase 03B/04.
+
+## Phase 02 R4A — login error visibility fix
+
+- Fixed the guest-route lifecycle so a user-initiated login keeps its form mounted while AUTH-002 verification runs. Safe mapped errors remain visible, previous errors clear on retry, and protected routes remain blocked until authorization succeeds.
+- Added regression coverage for login error mapping, `verifying-login`, guest outlet retention, AUTH-002 failure cleanup and account-switch timing. Node suites: 78/78 pass; build and changed-file lint pass. Full lint still has the established 11 errors in 7 untouched legacy Admin files.
+- Runtime/browser checks were not run in R4A as instructed. The 500 trace and endpoint are user-reported; the endpoint has not been identified. Dependency audit findings are documented without upgrades.
+- State: `REVIEW_REQUIRED / PARTIAL`. Await independent review. Do not proceed to Phase 03B/04.
+
+## Phase 03A R1 — shared Admin UI foundation
+
+- Continued the existing Phase 03A R0 components after auditing their current implementations. Added caller-configured `AdminShell`, header, responsive/collapsible sidebar, grouped navigation, breadcrumbs, account menu, table column visibility/row action affordance, date-only range validation, shared native controls, skeleton/async display compositions, KPI/chart framing and detail/key-value components.
+- The shell is not wired into production routes. Separate Admin owner approval is not evidenced; `InternalLayout`, authentication and route guards remain unchanged. No business API, backend, public, role policy, or dependency changes were made by R1.
+- Added a component catalog, implementation examples, exercises and review questions. Native browser controls are used where they provide keyboard/accessibility behavior without a new package. Date ranges are explicitly start-inclusive/end-exclusive; no endpoint semantics are assumed.
+- Browser visual/keyboard/dialog checks: `NOT_RUN`; no isolated preview harness exists, and no auth bypass was introduced. Build, tests, targeted/full lint and diff checks are recorded in the R1 report.
+- Phase 02 remains `PARTIAL / RUNTIME_DEFERRED`; Phase 03B remains `BLOCKED`; Phase 04A remains `NOT_STARTED`. Await independent review of R1.
+
+## Phase 03A R2 — final UI quality and isolated preview
+
+- Corrected column visibility against valid IDs and mandatory columns; added pure tests. Replaced overflow-prone row action popup with a named inline action group.
+- Chart background refresh now retains prior content and reports refresh non-blockingly. Service unavailability maps to the explicit unavailable state and preserves caller retry.
+- Tabs now handle invalid/disabled values and empty/all-disabled collections without inventing a selection; keyboard navigation skips disabled entries. Added utility tests and documented the controlled caller contract.
+- Tooltip is only a browser-native title hint; full tooltip behavior is deferred. Admin sidebar reuses the existing JobFree logo asset in expanded/collapsed modes.
+- Added an isolated Vite dev-only preview at `/__admin-ui-preview`; it is served only in `admin-preview` mode and is not a production route. It uses synthetic UI fixtures, no auth/API calls. Production build passed and `dist` inspection found no preview entry or fixture strings.
+- Built-in browser initialization/local HTTP observation were unavailable in this run; no visual/accessibility viewport verification is claimed. Read the Phase 03A report for exact final build/lint/test evidence. No Phase 04A work began; await independent review.
+
+## Phase 03A R3 — Admin System/Data production UI (partial)
+
+- Integrated the shared AdminShell through `AdminConsoleLayout` into the existing protected Admin System and Admin Data route groups. Customer Support continues using its original `InternalLayout`.
+- Replaced both dashboard unsupported placeholders with styled production pages that clearly disclose missing business-data integrations. No fixture metrics or preview interactions are shown.
+- Removed the R2/R3 dev preview HTML, page, styles and Vite middleware at the user's direction.
+- Required Radix, TanStack Table, Recharts, DayPicker/date-fns and cmdk package installation remains blocked because npm registry requests stalled. R3 build/lint sessions did not return output and were interrupted. Browser, responsive, keyboard and accessibility verification remain NOT_RUN.
+- State: `PARTIAL / REVIEW_REQUIRED`; Phase 04A remains unstarted. See `phases/PHASE_03A_REPORT.md`.
+
+## Phase 03A R4 — visual gate enforcement
+
+- Replaced the neutral Admin console palette with isolated JobFree semantic tokens and applied them to the real protected Admin System/Data shell, active navigation, shared controls and dashboards. The login-only theme and Customer Support layout remain outside the new theme scope.
+- Root cause of the previous muted appearance: the loaded Admin theme itself defined gray/blue neutrals and active navigation consumed neutral tokens; Radix portals were outside the CSS-variable scope.
+- Radix portal content now receives the Admin token scope. The two overview pages show unavailable states without fake KPIs, inactive actions or developer-facing wording.
+- 86/86 Node tests pass. Visual browser verification remains NOT_RUN because the local Vite server could not be reached by the built-in browser. `npm audit` could not query the npm registry because DNS failed. User visual acceptance remains pending; see `phases/PHASE_03A_REPORT.md` for exact commands/results and manual review steps.
+- Phase 04A: NOT_STARTED. Stop for independent review and user visual acceptance.
+
+## Phase 02 R4B — Authentication runtime recovery
+
+- User reports Backend Authentication has been fixed. Config values were checked without printing secrets: HTTPS API origin and Supabase project-root URL valid; browser-safe publishable key present; no mode-specific env override files. `npm run dev` did not emit ports/URLs in this environment.
+- Bounded health GETs and CORS OPTIONS returned no HTTP status (`HttpRequestException`), so live Backend/CORS/AUTH-002 remain unverified. No credentials were available to this execution and no login was attempted.
+- Source inspection plus existing deterministic tests found no confirmed frontend auth defect. The FE continues to fail closed for empty/unknown/multiple roles; Backend exact-one-role enforcement remains unresolved in prior source evidence.
+- Full tests: 86/86 PASS. Build/lint/audit final statuses are in the R4B report. No auth changes were necessary. Identity Review endpoints do not match existing VER-001–VER-005 contracts; details remain blocked and no CCCD request occurred.
+- Priority recorded: Phase 02 R4B → Phase 03B (subject to open prerequisite/review gates) → proposed Phase 07A Identity Verification → remaining Master Plan phases. No automatic phase advance; Phase 03A visual acceptance remains pending.
+
+## Phase 03B R0 — Portal and capability integration
+
+- Prepared Identity Review routes under the existing Admin System and Staff (`/cskh`) portals. Shared navigation is filtered by the current verified AUTH-002 capability; direct route guards fail closed and return unauthorized sessions to their own dashboard/login.
+- Reused one shared unavailable-state feature module. No IDR API request, identity data, reveal, or decision operation was performed. Admin Data has no IDR navigation or route.
+- Backend source evidence: current extracted snapshot has no `.git`; the supplied archive comment cannot be independently matched. Read-only inspection found 161 named route IDs, including three IDR routes using `verification.review`. Backend role validator accepts 1–3 roles, conflicting with Frontend existing single-role fail-closed policy.
+- Added the three IDR records to both API registries. Whole inventory reconciliation remains open: 184 unique Frontend inventory IDs versus 161 Backend named IDs; after adding IDR, 36 inventory-only and 13 Backend-only IDs remain.
+- User manually verified Authentication; runtime is recorded as `USER_VERIFIED`, not independently verified. No auth implementation changes.
+- Focused capability/guard/navigation tests pass 8/8 and full production build passes. Full regression, lint, dependency inventory, audit and diff checks are recorded in the Phase 03B report.
+- Phase 07A: `NOT_STARTED`; no automatic phase advance.

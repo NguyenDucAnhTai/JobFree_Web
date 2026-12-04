@@ -8,6 +8,9 @@ import { ROUTER_URL } from "../router.const";
 const CustomerSupportDashboardPage = lazy(
   () => import("../../pages/customer-support/CustomerSupportDashboard.page"),
 );
+const IdentityReviewPage = lazy(
+  () => import("../../features/identity-review/IdentityReviewUnavailable.page"),
+);
 
 export default function CustomerSupportRoute() {
   return (
@@ -24,6 +27,9 @@ export default function CustomerSupportRoute() {
             path={ROUTER_URL.CUSTOMER_SUPPORT.DASHBOARD}
             element={<CustomerSupportDashboardPage />}
           />
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.CUSTOMER_SUPPORT]} requiredCapability="verification.review" />}>
+            <Route path={ROUTER_URL.CUSTOMER_SUPPORT.IDENTITY_REVIEWS} element={<IdentityReviewPage />} />
+          </Route>
         </Route>
       </Route>
     </Route>

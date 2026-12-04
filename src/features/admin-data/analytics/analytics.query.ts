@@ -81,6 +81,11 @@ export function formatChange(value: number | null | undefined): string | null {
   return value == null ? null : signedDecimalFormatter.format(value);
 }
 
+/** SourceTracker (Admin backend) trả chuỗi "none" khi chưa có nguồn nào; coi như không có watermark. */
+export function toSourceWatermark(value: string | null | undefined): string | null {
+  return value && value.toLowerCase() !== "none" ? value : null;
+}
+
 export type FreshnessState = "fresh" | "stale" | "partial" | "unknown";
 
 export function toFreshnessState(value: string): FreshnessState {

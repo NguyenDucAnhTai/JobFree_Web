@@ -7,6 +7,7 @@ import {
   formatCount,
   formatRate,
   toFreshnessState,
+  toSourceWatermark,
   validateAnalyticsRange,
 } from "./analytics.query.ts";
 import { analyticsReports } from "./analytics.schema.ts";
@@ -97,6 +98,12 @@ test("toFreshnessState ánh xạ giá trị lạ về unknown", () => {
   assert.equal(toFreshnessState("FRESH"), "fresh");
   assert.equal(toFreshnessState("PARTIAL"), "partial");
   assert.equal(toFreshnessState("SOMETHING"), "unknown");
+});
+
+test("toSourceWatermark coi chuỗi 'none' và rỗng của backend là không có watermark", () => {
+  assert.equal(toSourceWatermark("none"), null);
+  assert.equal(toSourceWatermark(""), null);
+  assert.equal(toSourceWatermark("2026-12-04T03:00:00Z"), "2026-12-04T03:00:00Z");
 });
 
 test("parse được phản hồi UNKNOWN rỗng của AN-001", () => {

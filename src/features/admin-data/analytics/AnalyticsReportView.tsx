@@ -23,6 +23,7 @@ import {
   defaultAnalyticsRange,
   formatChange,
   toFreshnessState,
+  toSourceWatermark,
   validateAnalyticsRange,
 } from "./analytics.query";
 import type { AnalyticsRange, FreshnessState } from "./analytics.query";
@@ -99,21 +100,6 @@ function rangeErrorMessage(range: AnalyticsRange): string | null {
   return error ? "Chọn khoảng ngày hợp lệ để xem số liệu." : null;
 }
 
-function SourceNotice({ freshness, partialSources }: { freshness: FreshnessState; partialSources: readonly string[] }) {
-  if (freshness !== "unknown" && freshness !== "partial") return null;
-  return (
-    <div role="status" className="rounded-md border border-[var(--admin-warning)] bg-[var(--admin-surface)] p-3 text-sm">
-      <p className="font-medium">
-        {freshness === "unknown" ? "Nguồn số liệu chưa sẵn sàng" : "Số liệu chưa đầy đủ"}
-      </p>
-      <p className="mt-1 text-[var(--admin-muted)]">
-        Ô hiển thị "—" hoặc "Chưa có dữ liệu" là chưa có số từ nguồn, không phải bằng 0.
-        {partialSources.length > 0 && <> Nguồn thiếu: <span className="font-mono text-xs">{partialSources.join(", ")}</span>.</>}
-      </p>
-    </div>
-  );
-}
-
 /**
  * Khung chung cho một màn AN-0xx: tiêu đề, bộ lọc ngày, độ mới, cảnh báo nguồn thiếu,
  * loading/error/retry. Nội dung số liệu do `children(data)` dựng.
@@ -170,10 +156,9 @@ function ReadyView<K extends AnalyticsReportKey>({ data, refreshing, children }:
   return (
     <div className="space-y-6" aria-busy={refreshing}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <AdminFreshnessIndicator state={freshness} computedAt={data.freshness.computedAt} watermark={data.freshness.sourceWatermark || null} />
+        <AdminFreshnessIndicator state={freshness} computedAt={data.freshness.computedAt} watermark={toSourceWatermark(data.freshness.sourceWatermark)} />
         {refreshing && <span role="status" className="text-xs text-[var(--admin-muted)]">Đang cập nhật…</span>}
       </div>
-      <SourceNotice freshness={freshness} partialSources={data.freshness.partialSources} />
       {children(data, { freshness, refreshing })}
     </div>
   );

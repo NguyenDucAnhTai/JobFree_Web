@@ -1,17 +1,17 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import LoadingLayout from "../../layouts/Loading.layout";
-import { useAuthStore } from "../../stores";
+import { isCurrentAuthorization, useAuthStore } from "../../stores";
 import { ROUTER_URL } from "../router.const";
 
 export default function AuthGuard() {
-  const { user, isInitialized } = useAuthStore();
+  const { user, status, isInitialized } = useAuthStore();
   const location = useLocation();
 
-  if (!isInitialized) {
+  if (!isInitialized || ["initializing", "authenticating", "verifying-login", "verifying-session", "logging-out"].includes(status)) {
     return <LoadingLayout />;
   }
 
-  if (!user) {
+  if (!isCurrentAuthorization(status, user)) {
     return (
       <Navigate
         replace

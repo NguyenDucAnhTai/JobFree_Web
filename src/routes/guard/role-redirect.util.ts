@@ -1,5 +1,5 @@
-import { INTERNAL_ROLE, type InternalRole } from "../../models";
-import { ROUTER_URL } from "../router.const";
+import { INTERNAL_ROLE, type InternalRole } from "../../models/internal-role.model.ts";
+import { ROUTER_URL } from "../router.const.ts";
 
 export const getDashboardByRole = (role: InternalRole): string => {
   switch (role) {

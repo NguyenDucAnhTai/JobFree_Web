@@ -171,6 +171,19 @@ test("cancels while the token provider is still pending and never dispatches", a
   assert.equal(requests, 0);
 });
 
+test("does not dispatch a newer account token for a request from an aborted session", async () => {
+  let resolveToken;
+  let requests = 0;
+  const controller = new AbortController();
+  const api = client(responseAdapter({}, 200, () => requests++), () => new Promise((resolve) => { resolveToken = resolve; }));
+  const pending = api.request("GET", "jobs", { signal: controller.signal });
+  await new Promise((resolve) => setImmediate(resolve));
+  controller.abort();
+  resolveToken("new-account-token");
+  await assert.rejects(pending, { kind: "cancelled" });
+  assert.equal(requests, 0);
+});
+
 test("classifies cancellation and timeout and never retries a failed request", async () => {
   let requests = 0;
   const cancelledAdapter = async (config) => {

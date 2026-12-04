@@ -1,0 +1,63 @@
+[data-admin-console] {
+  --admin-primary: #facc15;
+  --admin-primary-soft: #fef3c7;
+  --admin-primary-strong: #ca8a04;
+  --admin-primary-foreground: #18181b;
+  --admin-background: #f7f8fa;
+  --admin-surface: #ffffff;
+  --admin-foreground: #18181b;
+  --admin-muted: #71717a;
+  --admin-border: #e4e4e7;
+  --admin-secondary: #f4f4f5;
+  --admin-focus: #2563eb;
+  --admin-success: #15803d;
+  --admin-success-background: #dcfce7;
+  --admin-warning: #b45309;
+  --admin-warning-background: #fef3c7;
+  --admin-danger-action: #dc2626;
+  --admin-danger: #fee2e2;
+  --admin-danger-action: #b91c1c;
+  --admin-danger-foreground: #b91c1c;
+  --admin-info: #1d4ed8;
+  --admin-info-background: #dbeafe;
+  --admin-disabled: #f4f4f5;
+  --admin-disabled-foreground: #71717a;
+  --admin-radius-control: 6px;
+  --admin-content-max-width: 1600px;
+  --admin-table-font-size: 13px;
+  --admin-chart-primary: #ca8a04;
+  --admin-chart-secondary: #2563eb;
+  --admin-chart-tertiary: #16a34a;
+  --admin-chart-quaternary: #71717a;
+  color: var(--admin-foreground);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-admin-console].admin-portal-scope { display: contents; }
+
+[data-admin-console] .admin-calendar {
+  --rdp-accent-color: var(--admin-primary-foreground);
+  --rdp-accent-background-color: var(--admin-primary);
+  --rdp-day_button-border-radius: var(--admin-radius-control);
+  color: var(--admin-foreground);
+  font-size: .8rem;
+}
+[data-admin-console] .admin-calendar .rdp-months { display: flex; justify-content: center; }
+[data-admin-console] .admin-calendar .rdp-month { display: grid; gap: .65rem; }
+[data-admin-console] .admin-calendar .rdp-month_caption { display: flex; align-items: center; justify-content: center; min-height: 2.25rem; font-weight: 650; }
+[data-admin-console] .admin-calendar .rdp-nav { display: flex; justify-content: space-between; }
+[data-admin-console] .admin-calendar .rdp-button_previous,
+[data-admin-console] .admin-calendar .rdp-button_next { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--admin-border); border-radius: var(--admin-radius-control); background: var(--admin-surface); color: var(--admin-foreground); }
+[data-admin-console] .admin-calendar .rdp-button_previous:focus-visible,
+[data-admin-console] .admin-calendar .rdp-button_next:focus-visible,
+[data-admin-console] .admin-calendar .rdp-day_button:focus-visible { outline: 2px solid var(--admin-focus); outline-offset: 2px; }
+[data-admin-console] .admin-calendar .rdp-month_grid { width: 100%; border-collapse: separate; border-spacing: .15rem; }
+[data-admin-console] .admin-calendar .rdp-weekdays { color: var(--admin-muted); }
+[data-admin-console] .admin-calendar .rdp-weekday { width: 2.25rem; height: 2rem; font-size: .68rem; font-weight: 600; }
+[data-admin-console] .admin-calendar .rdp-day { padding: 0; text-align: center; }
+[data-admin-console] .admin-calendar .rdp-day_button { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border: 0; border-radius: var(--admin-radius-control); background: transparent; color: var(--admin-foreground); font: inherit; }
+[data-admin-console] .admin-calendar .rdp-day_button:hover { background: var(--admin-secondary); }
+[data-admin-console] .admin-calendar .rdp-selected .rdp-day_button { background: var(--admin-primary); color: var(--admin-primary-foreground); font-weight: 700; }
+[data-admin-console] .admin-calendar .rdp-range_middle { background: var(--admin-primary-soft); }
+[data-admin-console] .admin-calendar .rdp-outside .rdp-day_button { color: var(--admin-muted); opacity: .55; }
+[data-admin-console] .admin-calendar .rdp-disabled .rdp-day_button { cursor: not-allowed; opacity: .4; }

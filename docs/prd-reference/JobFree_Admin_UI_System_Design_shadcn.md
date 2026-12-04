@@ -296,3 +296,27 @@ Every P0 screen fixture set MUST cover success, loading, empty, error, stale/par
 - [ ] Every high-risk command implements permission UX, confirmation, expected version, audit and documented retry semantics.
 - [ ] Accessibility checks pass for keyboard, focus, labels, contrast and dialog behavior.
 - [ ] Unit, component, integration, E2E, security and public-regression gates pass for the affected slice.
+
+## Phase 03A implementation note
+
+The initial shared foundation lives in `src/components/ui` (Button, Input and semantic Table primitives) and `src/components/admin` (page/section composition, controlled navigation presentation, typed server-sort table, cursor/numbered pagination, controlled filters, form-field association, async states and display formatters). Admin tokens are defined only under `[data-admin-console]` in `src/components/admin/admin-theme.css`; Public design tokens and `src/index.css` are unchanged. The guarded Admin System and Admin Data dashboard placeholders are the first presentation consumers and explicitly state that business data is not integrated.
+
+This is a partial foundation, not a claim that all items in the Design Definition of Done are complete. Dialog/drawer primitives, full AdminShell adoption, query-cache integration, table selection, chart composition, capability-filtered navigation, and component/browser testing remain deferred until they have an authorized consumer and their relevant Phase 02/03B prerequisites. Cursor navigation never invents a previous cursor or total; numbered pagination uses Backend-provided metadata. Sort and filter behavior is controlled by the owning feature and performs no client-side dataset simulation.
+
+### Phase 03A R1 source update
+
+The R1 implementation adds a presentation-only `AdminShell` in `src/components/admin/AdminShell.tsx`, including caller-configured grouped links, collapsible desktop sidebar, mobile native dialog navigation, breadcrumbs, supplied account display and logout callback. It remains unused by the production route tree until ownership approval and Phase 03B migration. The shell does not authenticate, infer roles, filter capabilities, or authorize actions.
+
+The existing source-owned primitive set now also includes native textarea/select/checkbox/radio/switch controls, badge/separator, controlled tabs, disclosure-based popover/dropdown content and tooltip presentation. Admin compositions include table skeletons, KPI/chart framing, freshness, detail/key-value display and explicit date range validation. Native date values remain date-only and are not converted through UTC; callers must pass only endpoint-supported bounds. The chart container does not draw charts, calculate metrics or imply a chart dependency. The expanded component catalog is in `docs/admin-integration/PHASE_03A_SHARED_UI_CATALOG.md`.
+
+R1 does not claim the Architecture Definition of Done is complete. Production shell migration, capability-filtered route behavior, Staff portal ownership, component/browser accessibility verification, API-backed states and actual dashboard/chart modules remain gated/deferred. No dependency was added, and public design/styles remain outside this checkpoint.
+
+### Phase 03A R3 production adoption note
+
+The shared Admin shell is now wired to the existing guarded Admin System and Admin Data routes through `AdminConsoleLayout`; Customer Support retains its existing layout. The current dashboard pages show explicit unavailable states and no fabricated business values. Development-only preview files and middleware were removed. The planned Radix-backed primitives, TanStack Table, Recharts, DayPicker/date-fns calendar and cmdk combobox remain uninstalled because npm registry requests stalled. These are not yet implementation evidence, and this note does not authorize Phase 04A.
+
+### Phase 03A R4 — Production Admin console visual tokens
+
+The current protected Admin System and Admin Data surfaces use an isolated theme in `src/components/admin/admin-console-theme.css`, loaded by `src/components/admin/AdminPage.tsx` and scoped to `[data-admin-console]`. The required palette is implemented as semantic variables: primary `#FACC15`, soft `#FEF3C7`, strong `#CA8A04`, foreground `#18181B`, muted `#71717A`, canvas `#F7F8FA`, surface `#FFFFFF`, border `#E4E4E7`, and semantic success/warning/danger/information colors. The login-only `admin-theme.css`, Public theme and Customer Support layout are separate.
+
+Radix portal contents must render within an Admin token scope because portals attach below `document.body`, outside the Admin page's DOM subtree. The current shared primitives provide this scope for Select, Tooltip, Popover, Dropdown Menu, Dialog and Alert Dialog. The shell uses caller-supplied navigation items and existing identity/logout behavior; it does not infer or grant permissions. The active nav uses soft yellow and an amber indicator; primary buttons use yellow with dark text. This describes the implemented source, not browser acceptance: viewport rendering and portal appearance still require a signed-in visual review.

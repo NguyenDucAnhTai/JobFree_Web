@@ -57,3 +57,7 @@ The only current Case use found is the System Dashboard dispute aggregate: `Syst
 ## R3 fail-closed implementation boundary
 
 Supabase Auth remains the authentication provider; Backend Admin DB/session validation remains the authority for business principal, roles, capabilities and server-side access. AUTH-002 is still contract-only on the verified Backend baseline and is an external blocker, not a disproven clarification. Phase 01 generic transport and token-injection interfaces do not require AUTH-002 to be live. Phase 02 contract-driven types, session/error lifecycle and test-only permission fixtures are separable from live verification. In production, missing/failed Session Context, revoked/suspended sessions or unknown capability/scope must fail closed; never fall back to mock principal, role, permission or financial data. Runtime verification remains blocked until Backend owner publishes the endpoint and supplies a non-production runtime/identity.
+
+## Phase 02 R4B current checkpoint
+
+The current FE implementation remains fail-closed and requires a single supported role from AUTH-002. The previous P00 R4 Backend source audit established that AUTH-002 is registered and returns the listed current principal/context; it also observed Backend role assignments are structurally multi-valued. Thus single-role product policy is confirmed for FE routing, while Backend enforcement is unresolved. No runtime identity or effective capability was verified in R4B. Current contract/snapshot and runtime gaps are recorded in `phases/PHASE_02_REPORT.md`.

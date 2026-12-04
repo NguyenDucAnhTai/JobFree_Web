@@ -30,7 +30,7 @@
 ## Dependencies and phase gates
 
 - Phase 01 may proceed only after independent Phase 00 review and explicit authorization.
-- Phase 02 depends on implementing and verifying AUTH-002, resolving multi-role portal selection, preserving the Supabase Auth versus Backend RBAC boundary, and defining fail-closed session/error behavior. Do not use static mock roles as production authority.
+- Phase 02 implements AUTH-002 verification and fail-closed session behavior. Single-role policy is confirmed; portal selection/switching are unsupported. Backend single-role source enforcement and deployed runtime verification remain open. Do not use static mock roles as production authority.
 - Phase 03 depends on stable identity/capability context and route compatibility plan.
 - Business phases can proceed independently only where their endpoint, permission and portal prerequisites are verified.
 - Financial execution remains blocked until ownership, dual control, idempotency, reconciliation and unknown-result handling are evidenced.
@@ -44,7 +44,7 @@ The approved phase count and scope are unchanged. This table updates each gate a
 |---|---|
 | 00 | PARTIAL; independent review required. Counts, source discrepancy, route registry, and unresolved action evidence updated in the Phase 00 report. |
 | 01 | BLOCKED for feature integration pending FE family-to-Backend endpoint crosswalk and transport/error/date/money mapping; Backend contract is primary authority. |
-| 02 | BLOCKED pending published AUTH-002 source, runtime/session evidence, and Product Owner multi-role portal choice. |
+| 02 | IMPLEMENTED_PARTIAL / REVIEW_REQUIRED (R3); runtime and Backend single-role enforcement remain open. |
 | 03 | BLOCKED on stable auth context; current FE has Admin/Support route trees and no dedicated verified Staff portal. |
 | 04 | Six System Dashboard endpoints source-registered; Frontend calls, DTO parity, data-source scope and runtime remain unverified. |
 | 05 | Operations APIs contract-only in refreshed source; assignment and region scope need endpoint-specific enforcement evidence. |
@@ -69,7 +69,7 @@ Use `API_INVENTORY.csv`, `API_INTEGRATION_MATRIX.csv`, `FRONTEND_SCREEN_INVENTOR
 
 ## R3 readiness clarification
 
-Audit completeness is independent from implementation readiness. Phase 00 is `AUDIT_COMPLETE_WITH_LIMITATIONS` for independent review; program state remains `REVIEW_REQUIRED`, and no phase advances. Phase 01 generic API foundation is technically suitable for contract-driven work without live AUTH-002, subject to approved review/authorization; feature calls require the FE-family-to-Backend-contract crosswalk. Phase 02 planning may proceed contract-driven after authorization, while live auth/RBAC/scope verification remains blocked by AUTH-002 source/runtime, session evidence, and Product multi-role policy. See the R3 table in `phases/PHASE_00_REPORT.md`. The 18 approved phase IDs and objectives above are unchanged.
+Audit completeness is independent from implementation readiness. Phase 00 is `AUDIT_COMPLETE_WITH_LIMITATIONS` for independent review; program state remains `REVIEW_REQUIRED`, and no phase advances. Phase 01 generic API foundation is technically suitable for contract-driven work without live AUTH-002, subject to approved review/authorization; feature calls require the FE-family-to-Backend-contract crosswalk. Phase 02 now has Frontend AUTH-002/session integration; deployed runtime and Backend enforcement still require evidence. Single-role policy is confirmed, and portal selection/switching are unsupported. See the R3 table in `phases/PHASE_00_REPORT.md` and Phase 02 R3 report. The 18 approved phase IDs and objectives above are unchanged.
 
 ## Phase 01 execution update — R0 (2026-12-03)
 
@@ -77,4 +77,20 @@ The user authorized the Phase 01 shared transport and learning guide. The Fronte
 
 ## P00/P01 R4 current revision note
 
-The approved 18-phase plan and phase IDs remain unchanged. Phase 00 R4 reconciles the replacement extracted Backend snapshot: 157/178 business IDs registered, 21 contract IDs absent, AUTH-002 source present, Case scope inspected only within Case, and runtime unverified. Phase 01 R1 adds contract-backed shared primitives and focused transport fixes; no business endpoint is integrated. Phase 02 remains gated on review, approved session lifecycle/token provider, runtime evidence, and portal multi-role policy. See the R4 Phase 00 and R1 Phase 01 reports.
+The approved 18-phase plan and phase IDs remain unchanged. Phase 00 R4 reconciles the replacement extracted Backend snapshot: 157/178 business IDs registered, 21 contract IDs absent, AUTH-002 source present, Case scope inspected only within Case, and runtime unverified. Phase 01 R1 adds contract-backed shared primitives and focused transport fixes; no business endpoint is integrated. Phase 02 R3 implements the approved single-role session/token policy; runtime and Backend single-role enforcement remain unresolved. See the Phase 00, Phase 01, and Phase 02 reports.
+
+## Phase 03A checkpoint update
+
+At the Phase 03A checkpoint, Phase 02 was deferred by the user. Phase 02 R3 later implemented the authorized auth/session integration. Single-role policy is now confirmed; Backend source enforcement and runtime checks remain open. Phase 03A is limited to shared UI presentation and business-module readiness. Its initial implementation uses source-owned primitives under `src/components/ui` and JobFree compositions under `src/components/admin`, with only the existing role-guarded Admin System and Admin Data dashboard pages adopting the page/empty-state presentation. No business endpoint or full shell migration is started. Phase 03B remains dependent on Phase 02 review/acceptance; Phase 04 has not started. See `phases/PHASE_03A_REPORT.md`.
+
+## Phase 02 R2 implementation checkpoint
+
+Phase 02 authentication is implemented locally and awaits independent review. The local Supabase URL fails closed because it is not a project-root URL; the deployed Backend readiness probe timed out, so runtime acceptance is partial. Do not advance to Phase 03B or Phase 04 pending review and runtime prerequisites. See `phases/PHASE_02_REPORT.md`.
+
+## Phase 03A R1 completion checkpoint
+
+R1 extends the existing R0 presentation foundation with an independently composable shared Admin shell, additional source-owned controls/feedback compositions, date-only range validation, and implementation catalog/learning material. The production `InternalLayout`, route registry, and guards remain unchanged because separate Admin owner approval for shell migration is not evidenced. Build and targeted ESLint pass; full lint retains 11 errors in seven legacy `src/admin/` files, and browser interaction checks were not run. This does not advance the phase gate: Phase 02 remains runtime-deferred/review-required, Phase 03B remains blocked, and Phase 04A remains not started. See the R1 addendum in `phases/PHASE_03A_REPORT.md`.
+
+## Phase 03B R0 — Identity Review portal and capability integration
+
+Phase 03B prepares `/admin-system/identity-reviews` and `/cskh/identity-reviews` under the existing guarded portals. Navigation and direct routes use the verified AUTH-002 capability `verification.review`; Admin Data does not receive this route or menu entry. Both routes reuse one unavailable-state feature component until Phase 07A.1. No Identity Review business API is called. The current extracted Backend source registers 161 named endpoint IDs, including IDR-001–IDR-003; the Frontend inventory is not fully reconciled (36 inventory-only and 13 Backend-only IDs after adding these three records). Runtime remains unverified. See `phases/PHASE_03B_REPORT.md`; stop for independent review, with Phase 07A NOT_STARTED.

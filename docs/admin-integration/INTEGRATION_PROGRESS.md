@@ -179,3 +179,9 @@ The Login UI presentation extension remains as implemented and independently rev
 - User manually verified Authentication; runtime is recorded as `USER_VERIFIED`, not independently verified. No auth implementation changes.
 - Focused capability/guard/navigation tests pass 8/8 and full production build passes. Full regression, lint, dependency inventory, audit and diff checks are recorded in the Phase 03B report.
 - Phase 07A: `NOT_STARTED`; no automatic phase advance.
+
+## Admin Data Reports — API layer only (branch `task/admin-data-reports`)
+
+- Scope narrowed to API wiring: page, panels, dialogs, route `/admin-data/reports` and menu item were removed; the UI owner builds the screen on top of this layer.
+- Code: `src/features/admin-data/reports/`: `reports.schema.ts` (zod, strict), `reports.parse.ts` (drift → `AdminApiError` `invalid-response` + traceId), `reports.service.ts` (EX-001/002/004/007/008 via `adminApi`), `reports.query.ts` (EX-002 params: pageSize 20, sort `-createdAt,id`, search ≤100, VN-local date range → UTC, cursor), `useAdminResource.ts` (loading/ready/error/refreshing, abort, reload). No mock data.
+- Runtime: not yet observed (no page consumes the services). See `BE_FE_ALIGNMENT.md` ALIGN-RPT-01..05.

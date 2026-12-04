@@ -28,6 +28,13 @@ type Settled<T> = {
 export function useAdminResource<T>(key: string | null, loader: (signal: AbortSignal) => Promise<T>) {
   const [settled, setSettled] = useState<Settled<T> | null>(null);
   const [nonce, setNonce] = useState(0);
+  const [lastKey, setLastKey] = useState(key);
+  // Đổi key (kể cả A → null → A) là một lần tải mới: tăng nonce để kết quả cũ của cùng key
+  // không bị coi là kết quả của request đang chạy.
+  if (key !== lastKey) {
+    setLastKey(key);
+    setNonce((value) => value + 1);
+  }
   // Mỗi lần tải có một token; trạng thái loading/refreshing suy ra từ token, không set trong effect.
   const token = key === null ? null : `${nonce}:${key}`;
 
@@ -39,7 +46,8 @@ export function useAdminResource<T>(key: string | null, loader: (signal: AbortSi
         if (!controller.signal.aborted) setSettled({ token, key, outcome: { ok: true, data } });
       })
       .catch((error: unknown) => {
-        if (controller.signal.aborted || isCancelled(error)) return;
+        // Chỉ bỏ qua khi chính request này bị hủy; lỗi "cancelled" khác vẫn hiện ra để không kẹt loading.
+        if (controller.signal.aborted) return;
         setSettled({ token, key, outcome: { ok: false, error: toAdminApiError(error) } });
       });
     return () => controller.abort();

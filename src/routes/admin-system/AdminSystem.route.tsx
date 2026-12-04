@@ -14,6 +14,12 @@ const IdentityReviewPage = lazy(
 const UserManagementPage = lazy(
   () => import("../../pages/admin-system/user-management/UserManagement.page"),
 );
+const JobManagementPage = lazy(
+  () => import("../../pages/admin-system/job-management/JobManagement.page"),
+);
+const CaseManagementPage = lazy(
+  () => import("../../pages/admin-system/case-management/CaseManagement.page"),
+);
 
 export default function AdminSystemRoute() {
   return (
@@ -35,6 +41,12 @@ export default function AdminSystemRoute() {
           </Route>
           <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="verification.review" />}>
             <Route path={ROUTER_URL.ADMIN_SYSTEM.IDENTITY_REVIEWS} element={<IdentityReviewPage />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="operations.dashboard.read" />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.JOBS} element={<JobManagementPage />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="support.case.manage" />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.CASES} element={<CaseManagementPage />} />
           </Route>
         </Route>
       </Route>

@@ -11,6 +11,9 @@ const CustomerSupportDashboardPage = lazy(
 const IdentityReviewPage = lazy(
   () => import("../../pages/customer-support/identity-review/IdentityReview.page"),
 );
+const CaseManagementPage = lazy(
+  () => import("../../pages/customer-support/case-management/CaseManagement.page"),
+);
 
 export default function CustomerSupportRoute() {
   return (
@@ -29,6 +32,9 @@ export default function CustomerSupportRoute() {
           />
           <Route element={<RoleGuard roles={[INTERNAL_ROLE.CUSTOMER_SUPPORT]} requiredCapability="verification.review" />}>
             <Route path={ROUTER_URL.CUSTOMER_SUPPORT.IDENTITY_REVIEWS} element={<IdentityReviewPage />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.CUSTOMER_SUPPORT]} requiredCapability="support.case.manage" />}>
+            <Route path={ROUTER_URL.CUSTOMER_SUPPORT.CASES} element={<CaseManagementPage />} />
           </Route>
         </Route>
       </Route>

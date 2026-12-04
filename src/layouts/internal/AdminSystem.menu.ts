@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { Settings2, ShieldCheck, UsersRound } from "lucide-react";
+import { BriefcaseBusiness, Headset, Settings2, ShieldCheck, UsersRound } from "lucide-react";
 import { ROUTER_URL } from "../../routes";
 import type { InternalMenuItem } from "./internal-menu.model";
 
@@ -20,5 +20,17 @@ export const adminSystemMenu: InternalMenuItem[] = [
     to: ROUTER_URL.ADMIN_SYSTEM.IDENTITY_REVIEWS,
     icon: createElement(ShieldCheck, { "aria-hidden": true, size: 17 }),
     requiredCapability: "verification.review",
+  },
+  {
+    label: "Ca làm",
+    to: ROUTER_URL.ADMIN_SYSTEM.JOBS,
+    icon: createElement(BriefcaseBusiness, { "aria-hidden": true, size: 17 }),
+    requiredCapability: "operations.dashboard.read",
+  },
+  {
+    label: "Vụ việc & hỗ trợ",
+    to: ROUTER_URL.ADMIN_SYSTEM.CASES,
+    icon: createElement(Headset, { "aria-hidden": true, size: 17 }),
+    requiredCapability: "support.case.manage",
   },
 ];

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-yellow: #ffd400;
+  --color-brand-yellow: #ffc400;
   --color-brand-yellow-soft: #ffe875;
   --color-brand-yellow-muted: #fff3b8;
   --color-brand-amber: #b87500;
@@ -51,7 +51,7 @@
   --text-title-hero--letter-spacing: -0.04em;
 
   --spacing-page-x: clamp(1rem, 4vw, 5.5rem);
-  --spacing-nav-h: clamp(4.25rem, 5.2vw, 5.25rem);
+  --spacing-nav-h: clamp(4.25rem, 5.2vw, 5rem);
   --spacing-hero-y: clamp(2.25rem, 5vh, 4.75rem);
   --spacing-section-y: clamp(4rem, 9vw, 8rem);
 
@@ -90,6 +90,10 @@
 
   html {
     scroll-behavior: smooth;
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
     font-family: "Be Vietnam Pro", system-ui, sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
@@ -150,6 +154,11 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+}
+
+.jobfree-public,
+.jobfree-public :is(h1, h2, h3, h4, h5, h6, button, input, textarea, select, .font-display, .font-sans) {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
 }
 
 @layer utilities {

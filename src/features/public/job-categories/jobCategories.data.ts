@@ -1,12 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import {
-  Hotel,
-  Megaphone,
-  PartyPopper,
-  Store,
-  Truck,
-  Utensils,
-} from "lucide-react";
+import { HandHelping, PackageOpen, ShoppingBasket, Truck, Video } from "lucide-react";
 
 export type CategoryVisualVariant =
   | "service-rhythm"
@@ -30,67 +23,49 @@ export type JobCategory = {
   visualVariant: CategoryVisualVariant;
 };
 
-export const jobCategories = [
+export const priorityJobCategories = [
   {
-    slug: "fnb",
-    shortLabel: "F&B",
-    title: "F&B",
-    heroProposition: "Ca đông khách cần thêm người đúng lúc.",
-    description:
-      "Mô tả rõ khu vực làm việc, nhiệm vụ trong ca và thời gian cần hỗ trợ để Employer và Worker cùng hiểu trước khi xác nhận.",
-    icon: Utensils,
-    employerUseCases: [
-      "Bổ sung người vào khung giờ đông khách",
-      "Hỗ trợ chuẩn bị hoặc sắp xếp khu vực",
-      "Hỗ trợ phục vụ, runner hoặc thu dọn theo yêu cầu ca",
-    ],
-    typicalTasks: [
-      "Chuẩn bị khu vực phục vụ",
-      "Hỗ trợ chuyển món hoặc vật dụng",
-      "Thu dọn và sắp xếp lại khu vực",
-    ],
-    workerExpectations: [
-      "Đọc nhiệm vụ và khu vực làm việc được mô tả cho ca",
-      "Kiểm tra thời gian bắt đầu, thời lượng và địa điểm trước khi xác nhận",
-      "Xem yêu cầu về trang phục hoặc dụng cụ nếu Employer nêu",
-    ],
-    usefulShiftInformation: [
-      "Khu vực cần hỗ trợ và người hướng dẫn tại điểm làm",
-      "Nhiệm vụ cụ thể trong ca",
-      "Trang phục hoặc vật dụng cần chuẩn bị, nếu có",
-    ],
-    visualVariant: "service-rhythm",
+    slug: "delivery-help",
+    shortLabel: "Giao hàng hộ",
+    title: "Giao hàng hộ",
+    heroProposition: "Hỗ trợ nhận và giao hàng theo điểm hẹn.",
+    description: "Nhận hàng tại điểm gửi, chuyển đến đúng địa chỉ và xác nhận đã bàn giao.",
+    icon: Truck,
+    employerUseCases: ["Gửi một kiện hàng tới người nhận", "Chuyển hàng giữa hai địa chỉ"],
+    typicalTasks: ["Nhận hàng tại điểm gửi", "Giao đúng địa chỉ", "Xác nhận bàn giao"],
+    workerExpectations: ["Kiểm tra kích thước và loại hàng", "Xác nhận giờ hẹn và người nhận"],
+    usefulShiftInformation: ["Địa chỉ nhận và giao", "Khung giờ và thông tin liên hệ", "Kích thước kiện hàng và yêu cầu bàn giao"],
+    visualVariant: "operational-lanes",
   },
   {
-    slug: "retail",
-    shortLabel: "Retail",
-    title: "Retail",
-    heroProposition: "Mỗi cửa hàng có nhịp vận hành riêng.",
-    description:
-      "Từ bổ sung hàng đến hỗ trợ khách tại cửa hàng, thông tin ca nên nói rõ khu vực, nhiệm vụ và thời gian cần có mặt.",
-    icon: Store,
-    employerUseCases: [
-      "Bổ sung nhân sự theo khung giờ của cửa hàng",
-      "Hỗ trợ sắp xếp hoặc kiểm tra hàng hóa",
-      "Hỗ trợ khách theo phạm vi công việc đã mô tả",
-    ],
-    typicalTasks: [
-      "Sắp xếp và bổ sung sản phẩm",
-      "Kiểm đếm hoặc dán nhãn theo hướng dẫn",
-      "Hỗ trợ khu vực bán hàng",
-    ],
-    workerExpectations: [
-      "Nắm rõ vị trí cửa hàng và khu vực phụ trách",
-      "Xem hướng dẫn thao tác và yêu cầu giao tiếp nếu có",
-      "Kiểm tra trang phục hoặc vật dụng do Employer yêu cầu",
-    ],
-    usefulShiftInformation: [
-      "Tên hoặc vị trí điểm làm và khu vực tập trung",
-      "Nhiệm vụ tại cửa hàng và người tiếp nhận",
-      "Thời gian ca cùng yêu cầu trang phục nếu có",
-    ],
+    slug: "moving-help",
+    shortLabel: "Phụ chuyển trọ",
+    title: "Phụ chuyển trọ",
+    heroProposition: "Gom gọn đồ cũ, xếp gọn chỗ mới.",
+    description: "JobFree phụ bạn gom đồ, đóng gói, bê chuyển và sắp xếp tại phòng mới. Có thể thêm phần dọn nhẹ sau khi chuyển đồ vào cùng yêu cầu.",
+    icon: PackageOpen,
+    employerUseCases: ["Phụ đóng gói đồ cá nhân", "Cần người bê và xếp thùng lên xe hoặc xuống xe"],
+    typicalTasks: ["Đóng thùng", "Bê và xếp đồ", "Sắp xếp tại nơi ở mới"],
+    workerExpectations: ["Hỏi trước về đồ nặng hoặc dễ vỡ", "Kiểm tra số tầng, thang máy và phương tiện"],
+    usefulShiftInformation: ["Địa chỉ cũ và mới", "Danh sách đồ và khối lượng dự kiến", "Cầu thang, thang máy và vị trí đỗ xe"],
+    visualVariant: "guest-service",
+  },
+  {
+    slug: "shopping-help",
+    shortLabel: "Mua hàng hộ",
+    title: "Mua hàng hộ",
+    heroProposition: "Bạn gửi danh sách, JobFree đi mua.",
+    description: "Nhờ bạn đồng hành mua đồ ở chợ hoặc cửa hàng theo danh sách và ngân sách đã chốt. Bạn duyệt món thay thế và nhận đồ theo giờ hẹn.",
+    icon: ShoppingBasket,
+    employerUseCases: ["Nhờ đi chợ mua thực phẩm", "Nhờ mua đồ dùng ở cửa hàng"],
+    typicalTasks: ["Mua theo danh sách", "Xác nhận món thay thế", "Bàn giao hàng và hóa đơn"],
+    workerExpectations: ["Xác nhận ngân sách và cách thanh toán trước khi mua", "Hỏi trước khi thay món hoặc vượt ngân sách"],
+    usefulShiftInformation: ["Danh sách, số lượng và ngân sách", "Cửa hàng hoặc khu vực mua", "Giờ giao và yêu cầu về hóa đơn"],
     visualVariant: "storefront",
   },
+] as const satisfies readonly JobCategory[];
+
+export const pausedJobCategories = [
   {
     slug: "warehouse",
     shortLabel: "Kho vận",
@@ -122,96 +97,66 @@ export const jobCategories = [
     visualVariant: "operational-lanes",
   },
   {
-    slug: "event",
-    shortLabel: "Sự kiện",
-    title: "Sự kiện",
-    heroProposition: "Một sự kiện bắt đầu bằng lịch ca và vai trò rõ ràng.",
-    description:
-      "Khi cần đội ngũ theo từng mốc chương trình, thông tin thời gian, vị trí tập trung và phần việc giúp mọi người chuẩn bị tốt hơn.",
-    icon: PartyPopper,
+    slug: "shop-livestream",
+    shortLabel: "Hỗ trợ shop livestream",
+    title: "Hỗ trợ shop livestream",
+    heroProposition: "Chuẩn bị hàng và theo dõi đơn trong buổi livestream.",
+    description: "Hỗ trợ shop trước, trong và sau buổi livestream, từ chuẩn bị sản phẩm đến phân loại và đóng gói đơn.",
+    icon: Video,
     employerUseCases: [
-      "Hỗ trợ lắp đặt trước giờ mở cửa",
-      "Bố trí nhân sự theo khu vực sự kiện",
-      "Hỗ trợ đón khách hoặc thu dọn sau chương trình",
+      "Chuẩn bị sản phẩm mẫu và sắp xếp khu vực lên sóng",
+      "Ghi nhận đơn hoặc đối chiếu mã sản phẩm theo hướng dẫn của shop",
+      "Gom đơn và bàn giao hàng sau buổi livestream",
     ],
     typicalTasks: [
-      "Sắp xếp khu vực hoặc vật dụng sự kiện",
-      "Hướng dẫn khách theo phân công",
-      "Hỗ trợ quầy check-in hoặc thu dọn",
+      "Chuẩn bị sản phẩm trước buổi live",
+      "Ghi nhận và đối chiếu đơn",
+      "Phân loại và đóng gói hàng",
     ],
     workerExpectations: [
-      "Có mặt tại điểm tập trung theo lịch ca",
-      "Nắm vai trò, khu vực và người điều phối được thông báo",
-      "Kiểm tra trang phục hoặc vật dụng cần chuẩn bị",
+      "Xác nhận giờ có mặt và thời lượng buổi live",
+      "Hỏi ai phụ trách hướng dẫn, ghi nhận và bàn giao đơn",
+      "Kiểm tra công cụ shop sẽ cung cấp trong ca",
     ],
     usefulShiftInformation: [
-      "Địa điểm và điểm tập trung cụ thể",
-      "Thời gian có mặt, thời gian kết thúc dự kiến",
-      "Vai trò và đầu mối điều phối trong ca",
+      "Địa điểm, giờ chuẩn bị và giờ dự kiến kết thúc",
+      "Danh sách sản phẩm và quy trình đối chiếu đơn",
+      "Người hướng dẫn và cách bàn giao hàng",
     ],
-    visualVariant: "event-timeline",
+    visualVariant: "storefront",
   },
   {
-    slug: "promotion",
-    shortLabel: "Promotion / Activation",
-    title: "Promotion / Activation",
-    heroProposition: "Mỗi điểm triển khai cần nhiệm vụ dễ hiểu.",
-    description:
-      "Mô tả địa điểm, nội dung công việc và cách phối hợp tại điểm triển khai để Employer và Worker thống nhất kỳ vọng cho ca.",
-    icon: Megaphone,
+    slug: "daily-helper",
+    shortLabel: "Daily Helper",
+    title: "Daily Helper",
+    heroProposition: "Người hỗ trợ cho những việc thường ngày.",
+    description: "Giao hàng, chuyển hàng, đi chợ hộ và phụ chuyển trọ theo thời gian và địa điểm đã thống nhất.",
+    icon: HandHelping,
     employerUseCases: [
-      "Bố trí người tại điểm giới thiệu sản phẩm",
-      "Hỗ trợ phát tài liệu hoặc mẫu dùng thử theo hướng dẫn",
-      "Chuẩn bị và sắp xếp khu vực hoạt động",
+      "Nhờ nhận, giao hoặc chuyển hàng giữa các địa điểm",
+      "Nhờ đi chợ theo danh sách và ngân sách đã thống nhất",
+      "Tìm người phụ đóng thùng, bê đồ và sắp xếp khi chuyển trọ",
     ],
     typicalTasks: [
-      "Giới thiệu thông tin đã được cung cấp",
-      "Phát tài liệu hoặc mẫu theo hướng dẫn",
-      "Sắp xếp vật dụng và khu vực triển khai",
+      "Giao hàng và chuyển hàng",
+      "Đi chợ hộ",
+      "Phụ chuyển trọ",
     ],
     workerExpectations: [
-      "Nắm nội dung cần giới thiệu và phạm vi nhiệm vụ",
-      "Biết vị trí, thời gian và người hướng dẫn tại điểm làm",
-      "Xem yêu cầu về trang phục hoặc vật dụng nếu có",
+      "Kiểm tra địa chỉ nhận và bàn giao cùng giờ hẹn",
+      "Xác nhận khối lượng đồ, cầu thang và phương tiện cần dùng",
+      "Làm rõ ngân sách đi chợ và cách xử lý nếu hết món",
     ],
     usefulShiftInformation: [
-      "Điểm triển khai và khu vực tập trung",
-      "Nội dung cần truyền đạt và tài liệu được cung cấp",
-      "Thời gian ca và hướng dẫn phối hợp tại chỗ",
-    ],
-    visualVariant: "campaign-field",
-  },
-  {
-    slug: "hospitality",
-    shortLabel: "Hospitality",
-    title: "Hospitality",
-    heroProposition: "Trải nghiệm đón tiếp bắt đầu từ vai trò cụ thể.",
-    description:
-      "Các ca hỗ trợ hospitality có thể khác nhau theo địa điểm và chương trình. Nêu rõ khu vực, nhiệm vụ và tiêu chuẩn Employer yêu cầu.",
-    icon: Hotel,
-    employerUseCases: [
-      "Hỗ trợ đón tiếp theo lịch chương trình",
-      "Bổ sung nhân sự cho khu vực phục vụ",
-      "Hỗ trợ chuẩn bị hoặc thu dọn không gian",
-    ],
-    typicalTasks: [
-      "Hướng dẫn khách theo phân công",
-      "Chuẩn bị hoặc sắp xếp khu vực phục vụ",
-      "Hỗ trợ phục vụ và thu dọn theo yêu cầu ca",
-    ],
-    workerExpectations: [
-      "Đọc tiêu chuẩn phục vụ và phạm vi công việc được nêu",
-      "Xác nhận thời gian, địa điểm và người phụ trách",
-      "Kiểm tra yêu cầu về trang phục hoặc dụng cụ nếu có",
-    ],
-    usefulShiftInformation: [
-      "Khu vực làm việc và điểm tập trung",
-      "Vai trò trong chương trình hoặc khu vực phục vụ",
-      "Trang phục, dụng cụ và hướng dẫn cần biết trước ca",
+      "Điểm nhận, điểm giao và người liên hệ",
+      "Danh sách đồ, kích thước hoặc trọng lượng nếu cần di chuyển",
+      "Ngân sách và hướng dẫn bàn giao",
     ],
     visualVariant: "guest-service",
   },
 ] satisfies readonly JobCategory[];
+
+export const jobCategories = priorityJobCategories;
 
 export function findJobCategory(slug: string | undefined) {
   return jobCategories.find((category) => category.slug === slug);

@@ -8,7 +8,7 @@ export function PublicHero({
   title,
   description,
   primaryLabel,
-  primaryTo = "/#pilot",
+  primaryTo = "/contact",
   secondaryLabel,
   secondaryTo = "/how-it-works",
   visual,
@@ -30,7 +30,7 @@ export function PublicHero({
             <span className="h-2 w-2 rounded-full bg-brand-amber" aria-hidden="true" />
             {eyebrow}
           </p>
-          <h1 className="mt-6 max-w-[15ch] font-display text-title-hero font-black leading-[1.04] text-ink">
+          <h1 className="mt-6 max-w-[15ch] font-display text-title-hero font-bold leading-[1.04] text-ink">
             {title}
           </h1>
           <p className="mt-6 max-w-[58ch] text-hero-desc font-medium leading-relaxed text-ink-soft">
@@ -39,14 +39,14 @@ export function PublicHero({
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
               to={primaryTo}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-2 border-ink bg-brand-yellow px-6 py-3 text-body-sm font-black text-ink shadow-[0_4px_0_#101010] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-2 border-ink bg-brand-yellow px-6 py-3 text-body-sm font-semibold text-ink hover:bg-brand-yellow-soft motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
               {primaryLabel}<ArrowRight size={18} aria-hidden="true" />
             </Link>
             {secondaryLabel && (
               <Link
                 to={secondaryTo}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink/20 bg-white/70 px-6 py-3 text-body-sm font-extrabold text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-ink/20 bg-white/70 px-6 py-3 text-body-sm font-semibold text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
               >
                 {secondaryLabel}
               </Link>
@@ -76,7 +76,7 @@ export function SectionHeading({
       <p className={`text-body-xs font-black uppercase text-ink-amber ${light ? "text-brand-yellow" : ""}`}>
         {eyebrow}
       </p>
-      <h2 className={`mt-3 font-display text-title-section font-black ${light ? "text-white" : "text-ink"}`}>
+      <h2 className={`mt-3 font-display text-title-section font-bold ${light ? "text-white" : "text-ink"}`}>
         {title}
       </h2>
       {description && (
@@ -92,7 +92,7 @@ export function FinalCTA({
   title,
   description,
   label,
-  to = "/#pilot",
+  to = "/contact",
 }: {
   title: string;
   description: string;
@@ -103,12 +103,12 @@ export function FinalCTA({
     <section className="bg-brand-yellow py-16 md:py-24">
       <Container className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
         <div className="max-w-3xl">
-          <h2 className="font-display text-title-section font-black text-ink">{title}</h2>
+          <h2 className="font-display text-title-section font-bold text-ink">{title}</h2>
           <p className="mt-5 max-w-[60ch] text-body font-semibold leading-relaxed text-ink-soft">{description}</p>
         </div>
         <Link
           to={to}
-          className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-pill border-2 border-ink bg-ink px-6 py-3 text-body-sm font-black text-brand-yellow shadow-[0_4px_0_rgba(16,16,16,0.25)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-pill border-2 border-ink bg-ink px-6 py-3 text-body-sm font-semibold text-brand-yellow hover:bg-brand-black motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
           {label}<ArrowRight size={18} aria-hidden="true" />
         </Link>

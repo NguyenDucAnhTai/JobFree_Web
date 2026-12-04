@@ -104,7 +104,7 @@ export default function PricingPage() {
             <h2 className="mt-3 max-w-[17ch] font-display text-title-section font-black">Giá sản xuất chưa được công bố.</h2>
             <p className="mt-4 max-w-[60ch] text-body leading-relaxed text-ink-soft">JobFree đang trong giai đoạn pilot. Chính sách giá áp dụng thực tế sẽ được hiển thị rõ trước khi Employer xác nhận ca.</p>
           </div>
-          <Link to="/?pilot=employer#pilot" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-2 border-ink bg-ink px-6 py-3 text-body-sm font-black text-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">Trao đổi về pilot <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link to="/employers" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-2 border-ink bg-ink px-6 py-3 text-body-sm font-black text-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">Cần người hỗ trợ <ArrowRight size={18} aria-hidden="true" /></Link>
           <Link to="/faq" className="text-body-sm font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Đọc câu hỏi về chi phí và thanh toán</Link>
         </Container>
       </section>

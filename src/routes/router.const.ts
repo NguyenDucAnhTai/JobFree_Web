@@ -38,6 +38,17 @@ export const ROUTER_URL = {
   ADMIN_DATA: {
     ROOT: "/admin-data",
     DASHBOARD: "/admin-data/dashboard",
+    JOBS: "/admin-data/jobs",
+    WORKERS: "/admin-data/workers",
+    EMPLOYERS: "/admin-data/employers",
+    RETENTION: "/admin-data/retention",
+    SUPPLY_DEMAND: "/admin-data/supply-demand",
+    SERVICES: "/admin-data/services",
+    URGENT_FEES: "/admin-data/urgent-fees",
+    AREAS: "/admin-data/areas",
+    DISPUTES: "/admin-data/disputes",
+    EXPORTS: "/admin-data/exports",
+    REPORTS: "/admin-data/reports",
   },
 
   CUSTOMER_SUPPORT: {

@@ -136,7 +136,7 @@ export function AdminDateRangeFilter({
             className="admin-calendar"
             aria-label={`${label} · chọn khoảng ngày`}
           />
-          <p className="border-t border-[var(--admin-border)] pt-2 text-xs text-[var(--admin-muted)]">Ngày bắt đầu được tính; ngày kết thúc không được tính.</p>
+          <p className="border-t border-[var(--admin-border)] pt-2 text-xs text-[var(--admin-muted)]">Cả ngày bắt đầu và ngày kết thúc chọn trên lịch đều được tính.</p>
         </Popover.Content>
       </Popover.Root>
       {errorMessage && <p id={errorId} role="alert" className="text-xs text-[var(--admin-danger-foreground)]">{errorMessage}</p>}

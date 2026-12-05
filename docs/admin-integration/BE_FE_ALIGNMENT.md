@@ -158,3 +158,10 @@ FIN-030/031/041 (payout batch commands) and FIN-037/039 (period checks/commands)
 ## Phase 08 R2 — Lifecycle safety evidence — 2026-12-05
 
 The Frontend allows authorized CAT-005/015/020 previews independently of D-23, while keeping activation disabled. Backend source persists each preview record for five minutes. Its idempotency middleware checks only UUID syntax, and the preview handler neither receives nor stores the idempotency key; no preview lookup/replay route was found. Current preview responses always include an unavailable affected-job-count warning and `affectedFutureCount: null`, so activation fails closed. See `phases/PHASE_08_R2_REPORT.md`. No deployed runtime was queried.
+
+## Phase 14 Audit and Realtime alignment
+
+- **AUD-001/AUD-002:** source registers both routes and requires `principal_capability.manage`. The active Admin System PRD describes scoped audit viewing. `AuditService.ListAsync` binds the cursor to the viewer actor but passes no viewer row scope to the repository query; `FindAsync` looks up by event ID only. Actor-bound cursor scope does not filter rows. Frontend exposure is blocked pending an approved server-side scope decision.
+- **RT-001:** registered snapshot route requires `operations.dashboard.read`; source returns `asOf`, `sequence`, `totalAvailable`, regions, and freshness. Region-level authorization scope and official region labels are not established. The Phase 14 page is restricted to the Admin System portal plus exact AUTH-002 capability and offers no arbitrary region filter.
+- **RT-002:** registered `text/event-stream` route uses the same capability and bearer-authenticated principal; source sends `snapshot`, `delta`, and `heartbeat`, and closes at JWT expiry. The stream writer does not consume `Last-Event-ID` or keep replay history despite the contract's resume description. Frontend reconnect uses bounded backoff and a new Backend snapshot; lossless delivery is not claimed.
+- Source review and Frontend build do not establish deployed CORS, dependency health, role scope, or live API behavior. Runtime remains `NOT_TESTED`.

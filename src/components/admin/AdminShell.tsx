@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, X } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import jobFreeLogo from "../../assets/logo_light.svg";
+import jobFreeLogo from "../../assets/logo_dark.svg";
 import { cn } from "../../utils/cn.util";
 import { Avatar, Dialog, DropdownMenu } from "../ui/admin-controls";
 import { Button } from "../ui/button";
@@ -67,7 +67,7 @@ export function AdminSidebar({
   return (
     <aside aria-label="Thanh điều hướng Admin" className={cn("flex min-h-0 flex-col border-r border-white/10 bg-[#09090b] px-3 py-4 text-white", className)}>
       <div className={cn("flex min-h-14 items-center border-b border-white/10 px-2 pb-3", collapsed ? "justify-center" : "gap-2")}>
-        {collapsed ? <span className="grid size-9 place-items-center rounded-md bg-white/10 text-xs font-black text-white" aria-label="JobFree">JF</span> : <img src={jobFreeLogo} alt="JobFree" className="h-auto w-32 max-w-full object-contain brightness-0 invert" />}
+        {collapsed ? <span className="grid size-9 place-items-center rounded-md bg-white/10 text-xs font-black text-white" aria-label="JobFree">JF</span> : <img src={jobFreeLogo} alt="JobFree" className="h-8 w-auto brightness-0 invert sm:h-9" />}
       </div>
       <nav aria-label="Điều hướng Admin" className="mt-3 flex-1 overflow-y-auto">
         {groups.map((group) => <AdminNavigationGroup key={group.id} group={group} collapsed={collapsed} onNavigate={onNavigate} tone="dark" />)}

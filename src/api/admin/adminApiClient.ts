@@ -65,6 +65,11 @@ export interface AdminApiRequestConfig {
   timeoutMs?: number;
 }
 
+export interface AdminApiStreamConfig {
+  params?: URLSearchParams;
+  signal?: AbortSignal;
+}
+
 interface AdminApiClientOptions {
   origin: string;
   tokenProvider: AdminTokenProvider;
@@ -78,6 +83,7 @@ export interface AdminApiClient {
     path: string,
     config?: AdminApiRequestConfig,
   ): Promise<TResponse>;
+  openStream(path: string, config?: AdminApiStreamConfig): Promise<Response>;
 }
 
 function parseJsonResponse(response: AxiosResponse): unknown {
@@ -237,8 +243,10 @@ export function createAdminApiClient({
   allowLoopbackHttp = false,
   adapter,
 }: AdminApiClientOptions): AdminApiClient {
+  const safeOrigin = validateOrigin(origin, allowLoopbackHttp);
+  const baseURL = `${safeOrigin}${ADMIN_API_PREFIX}/`;
   const client = axios.create({
-    baseURL: `${validateOrigin(origin, allowLoopbackHttp)}${ADMIN_API_PREFIX}/`,
+    baseURL,
     timeout: DEFAULT_ADMIN_API_TIMEOUT_MS,
     withCredentials: false,
     adapter,
@@ -302,6 +310,66 @@ export function createAdminApiClient({
       } catch (error) {
         throw normalizeError(error);
       }
+    },
+    async openStream(path, config = {}) {
+      const safePath = normalizePath(path);
+      let token: string | null;
+      try {
+        if (config.signal?.aborted) throw new axios.CanceledError();
+        const pendingToken = Promise.resolve().then(tokenProvider);
+        if (!config.signal) token = await pendingToken;
+        else {
+          let onAbort: (() => void) | undefined;
+          try {
+            token = await Promise.race([
+              pendingToken,
+              new Promise<never>((_, reject) => {
+                onAbort = () => reject(new axios.CanceledError());
+                config.signal!.addEventListener("abort", onAbort, { once: true });
+                if (config.signal!.aborted) onAbort();
+              }),
+            ]);
+          } finally {
+            if (onAbort) config.signal.removeEventListener("abort", onAbort);
+          }
+        }
+      } catch (error) {
+        if (axios.isCancel(error)) throw normalizeError(error);
+        throw new AdminApiError("The Admin session could not provide an access token.", "authentication");
+      }
+      if (!token?.trim()) throw new AdminApiError("An Admin access token is required.", "authentication");
+
+      const url = new URL(`${baseURL}${safePath}`);
+      config.params?.forEach((value, key) => url.searchParams.append(key, value));
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          method: "GET",
+          headers: { Authorization: `Bearer ${token}`, Accept: "text/event-stream" },
+          cache: "no-store",
+          credentials: "omit",
+          redirect: "error",
+          signal: config.signal,
+        });
+      } catch (error) {
+        if (config.signal?.aborted || (error instanceof DOMException && error.name === "AbortError")) {
+          throw new AdminApiError("The request was cancelled.", "cancelled");
+        }
+        throw new AdminApiError("The server could not be reached.", "network");
+      }
+
+      if (!response.ok) {
+        let backendCode: string | undefined;
+        try {
+          const body: unknown = await response.clone().json();
+          if (typeof body === "object" && body !== null && "code" in body && typeof body.code === "string") backendCode = body.code;
+        } catch { /* Error responses may not contain JSON. */ }
+        const status = response.status;
+        const kind: AdminApiErrorKind = status === 401 ? "authentication" : status === 403 ? "forbidden" : status === 404 ? "not-found" : status === 429 ? "rate-limited" : status === 503 ? "dependency-unavailable" : status >= 500 ? "server" : "http";
+        const traceId = response.headers.get("x-correlation-id") ?? undefined;
+        throw new AdminApiError("The server rejected the stream request.", kind, status, undefined, undefined, { "retry-after": response.headers.get("retry-after") ?? undefined }, backendCode, traceId);
+      }
+      return response;
     },
   };
 }

@@ -2,6 +2,7 @@ import {
   AdminApiError,
   createAdminApiClient,
   type AdminApiClient,
+  type AdminApiStreamConfig,
   type AdminTokenProvider,
 } from "./adminApiClient.ts";
 
@@ -111,6 +112,34 @@ export const adminApi: AdminApiClient = {
         !signal?.aborted &&
         shouldRefreshAdminAuthorization(error)
       ) {
+        await authErrorHandler?.(error);
+      }
+      throw error;
+    }
+  },
+  async openStream(path: string, requestConfig: AdminApiStreamConfig = {}) {
+    const authorizationState = authorizationStateProvider();
+    if (!isAdminApiRequestAllowed("GET", path, authorizationState)) {
+      throw new AdminApiError("A verified Admin authorization context is required.", "authentication");
+    }
+    client ??= createAdminApiClient({
+      origin: getAdminApiOrigin(),
+      tokenProvider: () => tokenProvider(),
+      allowLoopbackHttp: import.meta.env.DEV,
+    });
+    const sessionSignal = sessionSignalProvider();
+    const signal = requestConfig.signal && sessionSignal
+      ? AbortSignal.any([requestConfig.signal, sessionSignal])
+      : requestConfig.signal ?? sessionSignal;
+    try {
+      const response = await client.openStream(path, { ...requestConfig, signal });
+      if (!isAdminApiResponseCurrent(false, signal, authorizationStateProvider())) {
+        await response.body?.cancel();
+        throw new AdminApiError("The request belongs to an expired authorization context.", "cancelled");
+      }
+      return response;
+    } catch (error) {
+      if (error instanceof AdminApiError && !signal?.aborted && shouldRefreshAdminAuthorization(error)) {
         await authErrorHandler?.(error);
       }
       throw error;

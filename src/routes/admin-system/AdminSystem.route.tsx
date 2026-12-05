@@ -23,6 +23,7 @@ const CaseManagementPage = lazy(
 const FinancePage = lazy(() => import("../../pages/admin-system/finance/Finance.page"));
 const ServiceCategoriesPage = lazy(() => import("../../pages/admin-system/service-categories/ServiceCategories.page"));
 const BusinessPoliciesPage = lazy(() => import("../../pages/admin-system/business-policies/BusinessPolicies.page"));
+const LiveMonitorPage = lazy(() => import("../../pages/admin-system/live-monitor/LiveMonitor.page"));
 
 export default function AdminSystemRoute() {
   return (
@@ -47,6 +48,7 @@ export default function AdminSystemRoute() {
           </Route>
           <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="operations.dashboard.read" />}>
             <Route path={ROUTER_URL.ADMIN_SYSTEM.JOBS} element={<JobManagementPage />} />
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.LIVE_MONITOR} element={<LiveMonitorPage />} />
           </Route>
           <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="support.case.manage" />}>
             <Route path={ROUTER_URL.ADMIN_SYSTEM.CASES} element={<CaseManagementPage />} />

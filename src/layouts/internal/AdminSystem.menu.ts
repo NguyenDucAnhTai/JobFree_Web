@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { BriefcaseBusiness, Headset, Layers3, Settings2, ShieldCheck, SlidersHorizontal, UsersRound, WalletCards } from "lucide-react";
+import { Activity, BriefcaseBusiness, Headset, Layers3, Settings2, ShieldCheck, SlidersHorizontal, UsersRound, WalletCards } from "lucide-react";
 import { ROUTER_URL } from "../../routes";
 import type { InternalMenuItem } from "./internal-menu.model";
 
@@ -29,6 +29,13 @@ export const adminSystemMenu: InternalMenuItem[] = [
     section: "Vận hành",
     to: ROUTER_URL.ADMIN_SYSTEM.JOBS,
     icon: createElement(BriefcaseBusiness, { "aria-hidden": true, size: 17 }),
+    requiredCapability: "operations.dashboard.read",
+  },
+  {
+    label: "Giám sát nguồn lực",
+    section: "Vận hành",
+    to: ROUTER_URL.ADMIN_SYSTEM.LIVE_MONITOR,
+    icon: createElement(Activity, { "aria-hidden": true, size: 17 }),
     requiredCapability: "operations.dashboard.read",
   },
   {

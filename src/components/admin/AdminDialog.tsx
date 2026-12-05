@@ -24,7 +24,7 @@ export function AdminDialog({ open, onOpenChange, title, description, children, 
   </Dialog.Root>;
 }
 
-export function AdminConfirmDialog({ open, onOpenChange, title, description, confirmLabel, cancelLabel = "Hủy", destructive = false, pending = false, errorMessage, onConfirm }: {
+export function AdminConfirmDialog({ open, onOpenChange, title, description, confirmLabel, cancelLabel = "Hủy", destructive = false, pending = false, dismissibleWhilePending = false, errorMessage, onConfirm }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -33,15 +33,16 @@ export function AdminConfirmDialog({ open, onOpenChange, title, description, con
   cancelLabel?: string;
   destructive?: boolean;
   pending?: boolean;
+  dismissibleWhilePending?: boolean;
   errorMessage?: string;
   onConfirm: () => void;
 }) {
-  return <AlertDialog.Root open={open} onOpenChange={(nextOpen) => { if (!pending || nextOpen) onOpenChange(nextOpen); }}>
-    <AlertDialog.Content onEscapeKeyDown={(event) => { if (pending) event.preventDefault(); }}>
+  return <AlertDialog.Root open={open} onOpenChange={(nextOpen) => { if (!pending || nextOpen || dismissibleWhilePending) onOpenChange(nextOpen); }}>
+    <AlertDialog.Content onEscapeKeyDown={(event) => { if (pending && !dismissibleWhilePending) event.preventDefault(); }}>
       <div className="space-y-2"><AlertDialog.Title className="text-lg font-semibold">{title}</AlertDialog.Title><AlertDialog.Description className="text-sm leading-5 text-[var(--admin-muted)]">{description}</AlertDialog.Description></div>
       {errorMessage && <p role="alert" className="mt-4 text-sm text-[var(--admin-danger-foreground)]">{errorMessage}</p>}
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <AlertDialog.Cancel asChild><Button variant="outline" disabled={pending}>{cancelLabel}</Button></AlertDialog.Cancel>
+        <AlertDialog.Cancel asChild><Button variant="outline" disabled={pending && !dismissibleWhilePending}>{cancelLabel}</Button></AlertDialog.Cancel>
         <Button variant={destructive ? "destructive" : "primary"} disabled={pending} aria-busy={pending} onClick={onConfirm}>{pending ? "Đang xử lý…" : confirmLabel}</Button>
       </div>
     </AlertDialog.Content>

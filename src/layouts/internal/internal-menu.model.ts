@@ -4,6 +4,7 @@ export interface InternalMenuItem {
   label: string;
   to: string;
   icon?: ReactNode;
+  section?: string;
   requiredCapability?: string;
   requiredAnyCapability?: readonly string[];
 }

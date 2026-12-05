@@ -19,6 +19,23 @@ The Frontend now has an isolated Admin HTTP client that targets the previously a
 
 No endpoint schema has been synthesized to resolve these differences. Owners/approval dates remain unassigned in source; owner must be named before affected integration is authorized.
 
+## Phase 08 R0 — Catalog integration update — 2026-12-05
+
+The extracted Backend snapshot at `C:\Users\taing\OneDrive\Desktop\jobfree-admin-develop` and its `docs/API-CONTRACT_v2.md` were inspected for the Phase 08 catalog families. Archive metadata identifies `08983f558bbcf925feaa02e33719ea1cf93d7fc7`; the extracted directory has no `.git` metadata, so this value is provenance metadata and not a verified working-tree HEAD. The six catalog endpoint extension registrations cover the 24 in-scope CAT IDs. Corresponding read/write service implementations were inspected. Runtime was not queried.
+
+## Phase 08 R1 — Catalog lifecycle and DTO alignment — 2026-12-05
+
+R1 preserves the R0 route/API scope and uses the same extracted Backend evidence. Aggregate head is the maximum version; lifecycle receipts use the target version except RESTORE, which creates head + 1. Frontend commands re-read the aggregate and target immediately before dispatch, and validate receipt identity/status/version. The cancellation write DTO exposes only the documented fields and one supported cutoff basis; service sub-service IDs may be omitted for Backend assignment. Catalog mutation intents are kept in memory and scoped to actor/session/capabilities/generation. Runtime availability and retry guarantees remain unverified; D-23 activation stays blocked. See `phases/PHASE_08_R1_REPORT.md`.
+
+Read routes for service categories, priority tiers, and cancellation policies allow `catalog_pricing_priority.manage` or `operations.dashboard.read`; write routes require `catalog_pricing_priority.manage`. The Admin System FE routes now use the same current capability context, and the Backend remains the authorization authority.
+
+| Finding | Evidence | Disposition |
+|---|---|---|
+| ALIGN-P08-01 | Backend `VersionLifecycleService` contract/source, D-23: approval step for financial-impact configuration activation is unresolved. | CAT-014 and CAT-019 remain partially connected; priority-fee and cancellation-policy ACTIVATE is disabled. No approval behavior was invented. |
+| ALIGN-P08-02 | Contract response definitions and read services distinguish unpaged resource lists from cursor-paged version history. | Frontend preserves the response shape and only exposes cursor history pagination. |
+| ALIGN-P08-03 | `MoneyDto` uses a string amount; business timestamps are UTC instants with `Asia/Ho_Chi_Minh` business-time semantics. | Fee amounts stay strings; catalog date-time input/display uses the business timezone. |
+| ALIGN-P08-04 | Local Backend archive has no Git metadata; no deployed environment request was authorized or performed. | Route/service source evidence is separate from runtime availability; runtime, CORS and deployed API statuses remain NOT_TESTED. |
+
 ## P00-02 R1 authorization alignment
 
 `DEC-P00-02: BACKEND_CLARIFICATION_RECEIVED_SOURCE_VERIFICATION_REQUIRED` (R1). The clarification is recorded; source-level route/DTO verification is still required, so the finding remains open.
@@ -137,3 +154,7 @@ The inspected extracted Backend snapshot registers FIN-005/006 (payables), FIN-0
 Phase 10 R1 reconciliation: detail responses now validate resource identity. Backend source maps omitted and false `eligibleOnly` to false; contract behavior only confirms that true selects eligible payables, so the UI does not offer a false-only filter. Period check currentness is accepted only for `SUCCEEDED`, matching `inputRevision`, and `freshness=FRESH`; `periodVersion` is informational per the contract. FIN-036's source returns not-found for either a missing period or absent checks, so the user-facing state remains neutral. See `phases/PHASE_10_R1_REPORT.md`.
 
 FIN-030/031/041 (payout batch commands) and FIN-037/039 (period checks/commands) are defined in the API contract but no corresponding route was found in the inspected Backend source snapshot. They remain unimplemented and are recorded as backend-route blockers. Route registration does not establish downstream service availability; no live request or financial operation was performed. The extracted snapshot has no `.git` metadata and deployed runtime was not verified. See `phases/PHASE_10_REPORT.md` and the Phase 10 inventory/matrix rows.
+
+## Phase 08 R2 — Lifecycle safety evidence — 2026-12-05
+
+The Frontend allows authorized CAT-005/015/020 previews independently of D-23, while keeping activation disabled. Backend source persists each preview record for five minutes. Its idempotency middleware checks only UUID syntax, and the preview handler neither receives nor stores the idempotency key; no preview lookup/replay route was found. Current preview responses always include an unavailable affected-job-count warning and `affectedFutureCount: null`, so activation fails closed. See `phases/PHASE_08_R2_REPORT.md`. No deployed runtime was queried.

@@ -21,6 +21,8 @@ const CaseManagementPage = lazy(
   () => import("../../pages/admin-system/case-management/CaseManagement.page"),
 );
 const FinancePage = lazy(() => import("../../pages/admin-system/finance/Finance.page"));
+const ServiceCategoriesPage = lazy(() => import("../../pages/admin-system/service-categories/ServiceCategories.page"));
+const BusinessPoliciesPage = lazy(() => import("../../pages/admin-system/business-policies/BusinessPolicies.page"));
 
 export default function AdminSystemRoute() {
   return (
@@ -51,6 +53,10 @@ export default function AdminSystemRoute() {
           </Route>
           <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredAnyCapability={["payment.reconcile", "refund.execute", "payout.execute", "cash_receivable.reconcile", "settlement.deterministic.execute"]} />}>
             <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE} element={<FinancePage />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredAnyCapability={["catalog_pricing_priority.manage", "operations.dashboard.read"]} />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.SERVICE_CATEGORIES} element={<ServiceCategoriesPage />} />
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.BUSINESS_POLICIES} element={<BusinessPoliciesPage />} />
           </Route>
           <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="payment.reconcile" />}>
             <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE_PAYMENTS} element={<Navigate replace to={`${ROUTER_URL.ADMIN_SYSTEM.FINANCE}?tab=payments`} />} />

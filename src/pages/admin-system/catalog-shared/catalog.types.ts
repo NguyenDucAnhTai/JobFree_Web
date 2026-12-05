@@ -1,0 +1,1 @@
+export type ImpactPreviewRecord = { id: string; resourceId: string; versionId: string; resourceVersion: number; effectiveAt: string; affectedFutureCount: number | null; committedJobsRepriced: boolean; warnings: string[]; expiresAt: string };

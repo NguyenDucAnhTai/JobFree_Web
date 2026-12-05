@@ -1,37 +1,64 @@
-import { BarChart3, Database, FileChartColumn } from "lucide-react";
-import { AdminPageContent, AdminPageHeader, AdminSection, AdminSectionHeader } from "../../components/admin";
-import { Badge } from "../../components/ui";
+import { AdminAreaChart, AdminBarChart, AdminDonutChart, AdminSection, AdminSectionHeader } from "../../components/admin";
+import type { AdminChartDatum } from "../../components/admin";
+import { AnalyticsChart, AnalyticsKpiGrid, AnalyticsReportPage } from "../../features/admin-data/analytics/AnalyticsReportView";
+import { formatMoney, moneyToNumber } from "../../features/admin-data/analytics/analytics.format";
+import { formatCount, formatDecimal, formatRate } from "../../features/admin-data/analytics/analytics.query";
 
-const dataAreas = [
-  { title: "Phân tích vận hành", description: "Tổng quan ca làm và hoạt động trên nền tảng.", icon: BarChart3 },
-  { title: "Chất lượng dữ liệu", description: "Theo dõi tính đầy đủ và độ mới của dữ liệu.", icon: Database },
-  { title: "Báo cáo", description: "Tạo và xem các báo cáo được cấp quyền.", icon: FileChartColumn },
-];
-
+// AN-001 — khung Figma "Tổng quan dữ liệu". Chỉ hiển thị trường có trong OverviewViewData.
 export default function AdminDataDashboardPage() {
   return (
-    <AdminPageContent>
-      <AdminPageHeader title="Tổng quan dữ liệu" description="Phân tích, chất lượng dữ liệu và báo cáo JobFree." />
-
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-4 sm:p-5" aria-label="Trạng thái dữ liệu">
-        <div><h2 className="text-sm font-semibold">Nguồn phân tích</h2><p className="mt-1 text-sm text-[var(--admin-muted)]">Chưa có nguồn dữ liệu phân tích sẵn sàng.</p></div>
-        <Badge variant="warning">Chưa khả dụng</Badge>
-      </section>
-
-      <AdminSection>
-        <AdminSectionHeader title="Không gian phân tích" description="Các công cụ dành cho đội ngũ quản trị dữ liệu." />
-        <div className="grid gap-4 md:grid-cols-3">
-          {dataAreas.map(({ title, description, icon: Icon }) => (
-            <article key={title} className="min-h-36 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-4 transition-colors hover:border-[#d4a900] motion-reduce:transition-none sm:p-5">
-              <span aria-hidden="true" className="mb-4 grid size-9 place-items-center rounded-md bg-[var(--admin-primary-soft)] text-[#713f12]"><Icon size={18} /></span>
-              <h3 className="text-sm font-semibold">{title}</h3>
-              <p className="mt-1.5 text-sm leading-5 text-[var(--admin-muted)]">{description}</p>
-            </article>
-          ))}
-        </div>
-      </AdminSection>
-
-      <p role="status" className="rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-4 py-3 text-sm text-[var(--admin-muted)]">Chỉ số và báo cáo sẽ hiển thị khi nguồn dữ liệu được xác nhận.</p>
-    </AdminPageContent>
+    <AnalyticsReportPage report="overview" title="Tổng quan dữ liệu" description="GMV, ca làm, người dùng hoạt động và sức khỏe sàn">
+      {({ viewData }, { freshness }) => {
+        const { kpis, health } = viewData;
+        const gmvSeries: AdminChartDatum[] = viewData.series.flatMap((point) => {
+          const gmv = moneyToNumber(point.gmv);
+          return point.date && gmv !== null ? [{ date: point.date, gmv }] : [];
+        });
+        const share: AdminChartDatum[] = viewData.serviceShare.flatMap((item) =>
+          item.serviceName && item.sharePct !== null ? [{ service: item.serviceName, share: Math.round(item.sharePct * 1000) / 10 }] : []);
+        const districts: AdminChartDatum[] = viewData.districts.flatMap((item) =>
+          item.name && item.jobsPerWeek !== null ? [{ district: item.name, jobs: item.jobsPerWeek }] : []);
+        return (
+          <>
+            <AnalyticsKpiGrid
+              freshness={freshness}
+              items={[
+                { label: "GMV hôm nay", value: kpis.gmvToday ? formatMoney(kpis.gmvToday) : null, change: kpis.gmvChangeVs14dAverage, note: "so với trung bình 14 ngày" },
+                { label: "Doanh thu ròng 14 ngày", value: kpis.netRevenue14d ? formatMoney(kpis.netRevenue14d) : null, change: kpis.revenueChange },
+                { label: "Ca làm 14 ngày", value: kpis.jobs14d === null ? null : formatCount(kpis.jobs14d), change: kpis.jobsChange, note: kpis.completedJobs14d === null ? undefined : `Hoàn thành: ${formatCount(kpis.completedJobs14d)}` },
+                { label: "Employer hoạt động", value: kpis.activeEmployers === null ? null : formatCount(kpis.activeEmployers), change: kpis.employerChange },
+                { label: "Worker hoạt động", value: kpis.activeWorkers === null ? null : formatCount(kpis.activeWorkers) },
+              ]}
+            />
+            <div className="grid gap-6 xl:grid-cols-3">
+              <div className="xl:col-span-2">
+                <AnalyticsChart title="GMV theo ngày" description="Tổng giá trị giao dịch (VND)" isEmpty={gmvSeries.length === 0}>
+                  <AdminAreaChart title="GMV theo ngày" data={gmvSeries} xKey="date" yKey="gmv" seriesLabel="GMV" />
+                </AnalyticsChart>
+              </div>
+              <AnalyticsChart title="Tỉ trọng theo dịch vụ" description="% GMV" isEmpty={share.length === 0}>
+                <AdminDonutChart title="Tỉ trọng theo dịch vụ" data={share} nameKey="service" valueKey="share" />
+              </AnalyticsChart>
+            </div>
+            <AdminSection>
+              <AdminSectionHeader title="Sức khỏe sàn" />
+              <AnalyticsKpiGrid
+                freshness={freshness}
+                items={[
+                  { label: "Tỉ lệ hoàn thành", value: health.completionRate === null ? null : formatRate(health.completionRate), change: health.completionChange },
+                  { label: "Tỉ lệ hủy", value: health.cancellationRate === null ? null : formatRate(health.cancellationRate), change: health.cancellationChange },
+                  { label: "Tỉ lệ tranh chấp", value: health.disputeRate === null ? null : formatRate(health.disputeRate), change: health.disputeChange },
+                  { label: "NPS Worker", value: health.workerNps === null ? null : formatDecimal(health.workerNps), change: health.workerNpsChange },
+                  { label: "NPS Employer", value: health.employerNps === null ? null : formatDecimal(health.employerNps), change: health.employerNpsChange },
+                ]}
+              />
+            </AdminSection>
+            <AnalyticsChart title="Ca làm mỗi tuần theo quận" isEmpty={districts.length === 0}>
+              <AdminBarChart title="Ca làm mỗi tuần theo quận" data={districts} xKey="district" yKey="jobs" seriesLabel="Ca làm / tuần" />
+            </AnalyticsChart>
+          </>
+        );
+      }}
+    </AnalyticsReportPage>
   );
 }

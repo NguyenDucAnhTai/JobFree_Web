@@ -16,14 +16,6 @@ function icon(component: LucideIcon) {
 // Thứ tự theo nhóm Figma: Hoạt động → Người dùng → Dịch vụ & Khu vực.
 // Không có mục Finance (Doanh thu, Thanh toán, Đối soát, PayOS): quản lý riêng.
 export const adminDataMenu: InternalMenuItem[] = [
-<<<<<<< HEAD
-  {
-    label: "Tổng quan dữ liệu",
-    section: "Dữ liệu",
-    to: ROUTER_URL.ADMIN_DATA.DASHBOARD,
-    icon: createElement(ChartNoAxesCombined, { "aria-hidden": true, size: 17 }),
-  },
-=======
   { label: "Tổng quan dữ liệu", to: ROUTER_URL.ADMIN_DATA.DASHBOARD, icon: icon(ChartNoAxesCombined) },
   { label: "Ca làm", to: ROUTER_URL.ADMIN_DATA.JOBS, icon: icon(BriefcaseBusiness), requiredCapability: ANALYTICS_CAPABILITY },
   { label: "Cung & cầu", to: ROUTER_URL.ADMIN_DATA.SUPPLY_DEMAND, icon: icon(Scale), requiredCapability: ANALYTICS_CAPABILITY },
@@ -36,5 +28,4 @@ export const adminDataMenu: InternalMenuItem[] = [
   { label: "Khu vực", to: ROUTER_URL.ADMIN_DATA.AREAS, icon: icon(MapPinned), requiredCapability: ANALYTICS_CAPABILITY },
   { label: "Xuất dữ liệu", to: ROUTER_URL.ADMIN_DATA.EXPORTS, icon: icon(FileDown), requiredCapability: EXPORT_CAPABILITY },
   { label: "Báo cáo & lịch", to: ROUTER_URL.ADMIN_DATA.REPORTS, icon: icon(CalendarClock), requiredCapability: EXPORT_CAPABILITY },
->>>>>>> 18286f01047d422ffd1869da091d9e9765e6aed2
 ];

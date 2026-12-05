@@ -1,0 +1,13 @@
+const labels: Record<string, { label: string; tone: "success" | "warning" | "danger" | "info" | "neutral" }> = {
+  CREATED: { label: "Khởi tạo", tone: "neutral" }, PENDING: { label: "Đang chờ", tone: "warning" }, PAID_CONFIRMED: { label: "Đã xác nhận thanh toán", tone: "success" }, EXPIRED: { label: "Hết hạn", tone: "neutral" }, FAILED: { label: "Thất bại", tone: "danger" },
+  PROCESSING: { label: "Đang xử lý", tone: "info" }, SUCCEEDED: { label: "Thành công", tone: "success" }, UNKNOWN: { label: "Chưa xác định", tone: "warning" },
+  REQUESTED: { label: "Đã gửi", tone: "info" }, PROPOSED: { label: "Đã đề xuất", tone: "info" }, APPROVED: { label: "Đã duyệt", tone: "success" }, REJECTED: { label: "Từ chối", tone: "danger" }, DRAFT: { label: "Bản nháp", tone: "neutral" }, PENDING_REVIEW: { label: "Chờ duyệt", tone: "warning" }, NEEDS_EVIDENCE: { label: "Cần bổ sung hồ sơ", tone: "warning" }, CANCELLED: { label: "Đã hủy", tone: "neutral" }, READY: { label: "Sẵn sàng xử lý", tone: "info" }, SUBMITTING: { label: "Đang gửi xử lý", tone: "warning" },
+  ACTIVE: { label: "Đang theo dõi", tone: "info" }, PARTIALLY_SETTLED: { label: "Đã thu một phần", tone: "warning" }, SETTLED: { label: "Đã thanh toán đủ", tone: "success" }, WRITTEN_OFF: { label: "Đã đề xuất xóa", tone: "neutral" },
+  UNMATCHED: { label: "Chưa khớp", tone: "warning" }, MATCHED: { label: "Đã khớp", tone: "success" }, EXCEPTION: { label: "Có sai lệch", tone: "danger" }, RESOLVED: { label: "Đã xử lý", tone: "success" }, CLOSED: { label: "Đã đóng", tone: "neutral" },
+  SUBMITTED: { label: "Đã gửi", tone: "info" }, PAID_OUT: { label: "Đã chi trả", tone: "success" }, OPEN: { label: "Đang mở", tone: "info" }, CHECKING: { label: "Đang kiểm tra", tone: "warning" }, READY_TO_CLOSE: { label: "Sẵn sàng chốt", tone: "warning" }, DAILY_CLOSED: { label: "Đã chốt ngày", tone: "success" }, MONTH_LOCKED: { label: "Đã khóa tháng", tone: "neutral" }, REOPENED: { label: "Đã mở lại", tone: "warning" }, QUEUED: { label: "Đang chờ chạy", tone: "warning" }, RUNNING: { label: "Đang chạy", tone: "info" },
+  NOT_FUNDED: { label: "Chưa ghi nhận nguồn tiền", tone: "neutral" }, FUNDS_LOCKED: { label: "Đang giữ nguồn tiền", tone: "warning" }, RELEASE_ELIGIBLE: { label: "Đủ điều kiện giải ngân", tone: "info" }, ON_HOLD: { label: "Đang tạm giữ", tone: "warning" }, RELEASED: { label: "Đã giải ngân", tone: "success" }, REFUND_PENDING: { label: "Đang chờ hoàn tiền", tone: "warning" }, REFUNDED: { label: "Đã hoàn tiền", tone: "neutral" },
+};
+export function financeStatus(state: string) {
+  const status = labels[state];
+  return status ? { state, ...status } : { state: "Không xác định", label: "Cần kiểm tra trạng thái", tone: "unknown" as const };
+}

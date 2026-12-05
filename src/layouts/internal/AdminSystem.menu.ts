@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { BriefcaseBusiness, Headset, Settings2, ShieldCheck, UsersRound } from "lucide-react";
+import { BriefcaseBusiness, Headset, Settings2, ShieldCheck, UsersRound, WalletCards } from "lucide-react";
 import { ROUTER_URL } from "../../routes";
 import type { InternalMenuItem } from "./internal-menu.model";
 
@@ -32,5 +32,11 @@ export const adminSystemMenu: InternalMenuItem[] = [
     to: ROUTER_URL.ADMIN_SYSTEM.CASES,
     icon: createElement(Headset, { "aria-hidden": true, size: 17 }),
     requiredCapability: "support.case.manage",
+  },
+  {
+    label: "Tài chính",
+    to: ROUTER_URL.ADMIN_SYSTEM.FINANCE,
+    icon: createElement(WalletCards, { "aria-hidden": true, size: 17 }),
+    requiredAnyCapability: ["payment.reconcile", "refund.execute", "payout.execute", "cash_receivable.reconcile", "settlement.deterministic.execute"],
   },
 ];

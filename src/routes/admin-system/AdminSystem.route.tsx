@@ -20,6 +20,7 @@ const JobManagementPage = lazy(
 const CaseManagementPage = lazy(
   () => import("../../pages/admin-system/case-management/CaseManagement.page"),
 );
+const FinancePage = lazy(() => import("../../pages/admin-system/finance/Finance.page"));
 
 export default function AdminSystemRoute() {
   return (
@@ -47,6 +48,23 @@ export default function AdminSystemRoute() {
           </Route>
           <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="support.case.manage" />}>
             <Route path={ROUTER_URL.ADMIN_SYSTEM.CASES} element={<CaseManagementPage />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredAnyCapability={["payment.reconcile", "refund.execute", "payout.execute", "cash_receivable.reconcile", "settlement.deterministic.execute"]} />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE} element={<FinancePage />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="payment.reconcile" />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE_PAYMENTS} element={<Navigate replace to={`${ROUTER_URL.ADMIN_SYSTEM.FINANCE}?tab=payments`} />} />
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE_TRANSACTIONS} element={<Navigate replace to={`${ROUTER_URL.ADMIN_SYSTEM.FINANCE}?tab=transactions`} />} />
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE_RECONCILIATION} element={<Navigate replace to={`${ROUTER_URL.ADMIN_SYSTEM.FINANCE}?tab=reconciliation`} />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredAnyCapability={["refund.execute", "payout.execute"]} />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE_REQUESTS} element={<Navigate replace to={`${ROUTER_URL.ADMIN_SYSTEM.FINANCE}?tab=requests`} />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredAnyCapability={["refund.execute", "payout.execute"]} />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE_EXECUTIONS} element={<Navigate replace to={`${ROUTER_URL.ADMIN_SYSTEM.FINANCE}?tab=executions`} />} />
+          </Route>
+          <Route element={<RoleGuard roles={[INTERNAL_ROLE.ADMIN_SYSTEM]} requiredCapability="cash_receivable.reconcile" />}>
+            <Route path={ROUTER_URL.ADMIN_SYSTEM.FINANCE_RECEIVABLES} element={<Navigate replace to={`${ROUTER_URL.ADMIN_SYSTEM.FINANCE}?tab=receivables`} />} />
           </Route>
         </Route>
       </Route>

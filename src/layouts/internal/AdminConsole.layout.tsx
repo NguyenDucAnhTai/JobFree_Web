@@ -19,7 +19,7 @@ export default function AdminConsoleLayout({ menuItems }: { menuItems: readonly 
     label: "Không gian làm việc",
     items: visibleMenuItems.map((item) => ({ id: item.to, label: item.label, to: item.to, icon: item.icon })),
   }];
-  const currentItem = visibleMenuItems.find((item) => item.to === location.pathname);
+  const currentItem = visibleMenuItems.find((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
   const roleLabel = user?.role === INTERNAL_ROLE.ADMIN_DATA
     ? "Quản trị dữ liệu"
     : user?.role === INTERNAL_ROLE.ADMIN_SYSTEM

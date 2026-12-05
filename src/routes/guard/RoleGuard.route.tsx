@@ -9,17 +9,18 @@ import { resolveRoleGuardAccess } from "./role-guard.util";
 interface RoleGuardProps {
   roles: InternalRole[];
   requiredCapability?: string;
+  requiredAnyCapability?: readonly string[];
 }
 
-export default function RoleGuard({ roles, requiredCapability }: RoleGuardProps) {
-  const { user, status, hasCapability } = useAuthStore();
+export default function RoleGuard({ roles, requiredCapability, requiredAnyCapability }: RoleGuardProps) {
+  const { user, status, hasCapability, hasAnyCapability } = useAuthStore();
   const access = resolveRoleGuardAccess({
     status,
     authorized: isCurrentAuthorization(status, user),
     userRole: user?.role ?? null,
     roles,
-    capabilityRequired: Boolean(requiredCapability),
-    capabilityAllowed: requiredCapability ? hasCapability(requiredCapability) : true,
+    capabilityRequired: Boolean(requiredCapability || requiredAnyCapability?.length),
+    capabilityAllowed: requiredCapability ? hasCapability(requiredCapability) : requiredAnyCapability ? hasAnyCapability(requiredAnyCapability) : true,
   });
 
   if (access === "pending") {

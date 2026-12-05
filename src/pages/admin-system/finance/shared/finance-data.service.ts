@@ -1,0 +1,37 @@
+import * as api from "@/services/admin/finance-read.service";
+import * as commands from "@/services/admin/finance-command.service";
+import type { ExecutionsQuery, FinancialPeriodsQuery, FinanceRequestsQuery, LedgerEntriesQuery, PayablesQuery, PaymentQuery, PayoutBatchesQuery, ProposalsQuery, ReceivablesQuery, ReconciliationItemsQuery, TransactionQuery } from "@/api/admin/contracts/finance.schema";
+
+export const financeDataService = {
+  async payments(query: PaymentQuery, signal?: AbortSignal) { const result = await api.listPayments(query, signal); return { rows: result.data, page: result.page }; },
+  async payment(id: string, signal?: AbortSignal) { return (await api.getPayment(id, signal)).data; },
+  async transactions(query: TransactionQuery, signal?: AbortSignal) { const result = await api.listTransactions(query, signal); return { rows: result.data, page: result.page }; },
+  async transaction(id: string, signal?: AbortSignal) { return (await api.getTransaction(id, signal)).data; },
+  async ledger(query: LedgerEntriesQuery, signal?: AbortSignal) { return (await api.listLedgerEntries(query, signal)).data; },
+  async financeRequests(query: FinanceRequestsQuery, signal?: AbortSignal) { const result = await api.listFinanceRequests(query, signal); return { rows: result.data, page: result.page }; },
+  async financeRequest(id: string, signal?: AbortSignal) { return (await api.getFinanceRequest(id, signal)).data; },
+  async proposals(query: ProposalsQuery, signal?: AbortSignal) { const result = await api.listProposals(query, signal); return { rows: result.data, page: result.page }; },
+  async proposal(id: string, signal?: AbortSignal) { return (await api.getProposal(id, signal)).data; },
+  async executions(query: ExecutionsQuery, signal?: AbortSignal) { const result = await api.listExecutions(query, signal); return { rows: result.data, page: result.page }; },
+  async execution(id: string, signal?: AbortSignal) { return (await api.getExecution(id, signal)).data; },
+  async receivables(query: ReceivablesQuery, signal?: AbortSignal) { const result = await api.listReceivables(query, signal); return { rows: result.data, page: result.page }; },
+  async receivable(id: string, signal?: AbortSignal) { return (await api.getReceivable(id, signal)).data; },
+  async payables(query: PayablesQuery, signal?: AbortSignal) { const result = await api.listPayables(query, signal); return { rows: result.data, page: result.page }; },
+  async payable(id: string, signal?: AbortSignal) { return (await api.getPayable(id, signal)).data; },
+  async payoutBatches(query: PayoutBatchesQuery, signal?: AbortSignal) { const result = await api.listPayoutBatches(query, signal); return { rows: result.data, page: result.page }; },
+  async payoutBatch(id: string, signal?: AbortSignal) { return (await api.getPayoutBatch(id, signal)).data; },
+  async financialPeriods(query: FinancialPeriodsQuery, signal?: AbortSignal) { const result = await api.listFinancialPeriods(query, signal); return { rows: result.data, page: result.page }; },
+  async financialPeriod(id: string, signal?: AbortSignal) { return (await api.getFinancialPeriod(id, signal)).data; },
+  async periodChecks(id: string, signal?: AbortSignal) { return (await api.getPeriodChecks(id, signal)).data; },
+  async periodCheckRun(periodId: string, runId: string, signal?: AbortSignal) { return (await api.getPeriodCheckRun(periodId, runId, signal)).data; },
+  async reconciliation(query: ReconciliationItemsQuery, signal?: AbortSignal) { const result = await api.listReconciliationItems(query, signal); return { rows: result.data, page: result.page }; },
+  async reconciliationItem(id: string, signal?: AbortSignal) { return (await api.getReconciliationItem(id, signal)).data; },
+  async reconciliationRun(id: string, signal?: AbortSignal) { return (await api.getReconciliationRun(id, signal)).data; },
+  updateProposal: commands.updateProposal,
+  submitProposal: commands.submitProposal,
+  cancelProposal: commands.cancelProposal,
+  decideProposal: commands.decideProposal,
+  createExecution: commands.createExecution,
+  submitExecution: commands.submitExecution,
+  inquireExecution: commands.inquireExecution,
+};

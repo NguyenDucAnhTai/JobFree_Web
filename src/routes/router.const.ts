@@ -26,6 +26,13 @@ export const ROUTER_URL = {
     IDENTITY_REVIEWS: "/admin-system/identity-reviews",
     JOBS: "/admin-system/jobs",
     CASES: "/admin-system/cases",
+    FINANCE: "/admin-system/finance",
+    FINANCE_PAYMENTS: "/admin-system/finance/payments",
+    FINANCE_TRANSACTIONS: "/admin-system/finance/transactions",
+    FINANCE_REQUESTS: "/admin-system/finance/requests",
+    FINANCE_EXECUTIONS: "/admin-system/finance/executions",
+    FINANCE_RECEIVABLES: "/admin-system/finance/receivables",
+    FINANCE_RECONCILIATION: "/admin-system/finance/reconciliation",
   },
 
   ADMIN_DATA: {

@@ -2,6 +2,8 @@
 
 **Phase:** 00 · **Delivery:** PARTIAL · **Independent verdict:** PENDING · **Phase gate:** CLOSED.
 
+> Historical baseline above is retained for traceability; later verified checkpoints appended below supersede earlier status statements where they conflict.
+
 **Phase 01 execution:** Generic shared transport is implemented and awaiting review; no business endpoint is integrated.
 
 ## Status definitions
@@ -169,6 +171,15 @@ The Login UI presentation extension remains as implemented and independently rev
 - Source inspection plus existing deterministic tests found no confirmed frontend auth defect. The FE continues to fail closed for empty/unknown/multiple roles; Backend exact-one-role enforcement remains unresolved in prior source evidence.
 - Full tests: 86/86 PASS. Build/lint/audit final statuses are in the R4B report. No auth changes were necessary. Identity Review endpoints do not match existing VER-001–VER-005 contracts; details remain blocked and no CCCD request occurred.
 - Priority recorded: Phase 02 R4B → Phase 03B (subject to open prerequisite/review gates) → proposed Phase 07A Identity Verification → remaining Master Plan phases. No automatic phase advance; Phase 03A visual acceptance remains pending.
+
+## Phase 07A.1 R0 — IDR-001 masked queue integration
+
+- Implemented only `GET /v1/internal/identity-reviews` through the existing Admin API client. Both existing guarded routes now load the shared queue page; Admin Data still has no Identity Review route.
+- The extracted Backend snapshot and separate OpenAPI contract were inspected read-only. Contract SHA-256: `EDD73FD3BDC7120BEAE73BB4C35A4B69EC37D9F6F93E343667B55E8285D47A2A`. Contract and inspected source support the queue; deployed runtime remains unverified.
+- Query and successful response shapes are validated with Zod, masked values are preserved, and pagination uses opaque cursor history without totals. Obsolete requests and prior session results are not displayed after authorization context changes; queue state is not persisted or logged.
+- No reveal/decision call, Auth rewrite, dependency change, Public/Backend change, or Admin Data route was added. IDR-002 and IDR-003 remain NOT_STARTED.
+- Live queue access and authenticated browser interaction were not authorized; runtime/browser status is NOT_RUN. Manual verification steps and limitations are in `phases/PHASE_07A_1_REPORT.md`.
+- Independent review is required before Phase 07A.2. No automatic phase advance.
 
 ## Phase 03B R0 — Portal and capability integration
 

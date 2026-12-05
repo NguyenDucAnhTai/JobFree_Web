@@ -22,7 +22,10 @@ export const ROUTER_URL = {
   ADMIN_SYSTEM: {
     ROOT: "/admin-system",
     DASHBOARD: "/admin-system/dashboard",
+    USERS: "/admin-system/users",
     IDENTITY_REVIEWS: "/admin-system/identity-reviews",
+    JOBS: "/admin-system/jobs",
+    CASES: "/admin-system/cases",
   },
 
   ADMIN_DATA: {
@@ -45,6 +48,7 @@ export const ROUTER_URL = {
     ROOT: "/cskh",
     DASHBOARD: "/cskh/dashboard",
     IDENTITY_REVIEWS: "/cskh/identity-reviews",
+    CASES: "/cskh/cases",
   },
 
   FORBIDDEN: "/403",

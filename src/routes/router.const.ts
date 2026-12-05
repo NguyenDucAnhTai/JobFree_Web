@@ -33,6 +33,8 @@ export const ROUTER_URL = {
     FINANCE_EXECUTIONS: "/admin-system/finance/executions",
     FINANCE_RECEIVABLES: "/admin-system/finance/receivables",
     FINANCE_RECONCILIATION: "/admin-system/finance/reconciliation",
+    SERVICE_CATEGORIES: "/admin-system/catalog/services",
+    BUSINESS_POLICIES: "/admin-system/business-policies",
   },
 
   ADMIN_DATA: {

@@ -14,11 +14,11 @@ export default function AdminConsoleLayout({ menuItems }: { menuItems: readonly 
   const visibleMenuItems = filterInternalMenuItems(menuItems, (capability) =>
     isCurrentAuthorization(status, user) && user.capabilities.includes(capability),
   );
-  const groups: readonly AdminShellNavigationGroup[] = [{
-    id: "workspace",
-    label: "Không gian làm việc",
-    items: visibleMenuItems.map((item) => ({ id: item.to, label: item.label, to: item.to, icon: item.icon })),
-  }];
+  const groups: readonly AdminShellNavigationGroup[] = [...new Set(visibleMenuItems.map((item) => item.section ?? "Không gian làm việc"))].map((section) => ({
+    id: section,
+    label: section,
+    items: visibleMenuItems.filter((item) => (item.section ?? "Không gian làm việc") === section).map((item) => ({ id: item.to, label: item.label, to: item.to, icon: item.icon })),
+  }));
   const currentItem = visibleMenuItems.find((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
   const roleLabel = user?.role === INTERNAL_ROLE.ADMIN_DATA
     ? "Quản trị dữ liệu"

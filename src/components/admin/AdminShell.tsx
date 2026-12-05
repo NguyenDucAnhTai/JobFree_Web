@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, X } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import jobFreeLogo from "../../assets/logo_dark.svg";
+import jobFreeLogo from "../../assets/logo_light.svg";
 import { cn } from "../../utils/cn.util";
 import { Avatar, Dialog, DropdownMenu } from "../ui/admin-controls";
 import { Button } from "../ui/button";
@@ -37,16 +37,18 @@ export function AdminNavigationGroup({
   group,
   collapsed = false,
   onNavigate,
+  tone = "default",
 }: {
   group: AdminShellNavigationGroup;
   collapsed?: boolean;
   onNavigate?: () => void;
+  tone?: "default" | "dark";
 }) {
   const labelId = useId();
   return (
     <section aria-labelledby={collapsed ? undefined : labelId} aria-label={collapsed ? group.label : undefined} className="grid gap-1">
-      {!collapsed && <h2 id={labelId} className="px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-wide text-[var(--admin-muted)]">{group.label}</h2>}
-      <AdminNavigation items={group.items} collapsed={collapsed} onNavigate={onNavigate} />
+      {!collapsed && <h2 id={labelId} className={cn("px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-wide", tone === "dark" ? "text-white/45" : "text-[var(--admin-muted)]")}>{group.label}</h2>}
+      <AdminNavigation items={group.items} collapsed={collapsed} onNavigate={onNavigate} tone={tone} />
     </section>
   );
 }
@@ -63,12 +65,12 @@ export function AdminSidebar({
   className?: string;
 }) {
   return (
-    <aside aria-label="Thanh điều hướng Admin" className={cn("flex min-h-0 flex-col border-r border-[var(--admin-border)] bg-[var(--admin-surface)] px-3 py-4", className)}>
-      <div className={cn("flex min-h-14 items-center border-b border-[var(--admin-border)] px-2 pb-3", collapsed ? "justify-center" : "gap-2")}>
-        {collapsed ? <span className="grid size-9 place-items-center rounded-md bg-[var(--admin-primary)] text-xs font-black text-[var(--admin-primary-foreground)]" aria-label="JobFree">JF</span> : <img src={jobFreeLogo} alt="JobFree" className="h-auto w-32 max-w-full object-contain" />}
+    <aside aria-label="Thanh điều hướng Admin" className={cn("flex min-h-0 flex-col border-r border-white/10 bg-[#09090b] px-3 py-4 text-white", className)}>
+      <div className={cn("flex min-h-14 items-center border-b border-white/10 px-2 pb-3", collapsed ? "justify-center" : "gap-2")}>
+        {collapsed ? <span className="grid size-9 place-items-center rounded-md bg-white/10 text-xs font-black text-white" aria-label="JobFree">JF</span> : <img src={jobFreeLogo} alt="JobFree" className="h-auto w-32 max-w-full object-contain brightness-0 invert" />}
       </div>
       <nav aria-label="Điều hướng Admin" className="mt-3 flex-1 overflow-y-auto">
-        {groups.map((group) => <AdminNavigationGroup key={group.id} group={group} collapsed={collapsed} onNavigate={onNavigate} />)}
+        {groups.map((group) => <AdminNavigationGroup key={group.id} group={group} collapsed={collapsed} onNavigate={onNavigate} tone="dark" />)}
       </nav>
     </aside>
   );
@@ -164,8 +166,8 @@ function AdminMobileNavigation({ groups }: { groups: readonly AdminShellNavigati
   return <>
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Mở điều hướng" aria-haspopup="dialog" aria-controls={id}><Menu aria-hidden="true" size={20} /></Button></Dialog.Trigger>
-      <Dialog.Content id={id} aria-label="Điều hướng Admin" className="inset-y-0 left-0 right-auto top-0 h-dvh max-h-dvh w-[min(20rem,88vw)] max-w-none translate-x-0 translate-y-0 rounded-none border-y-0 border-l-0 p-0">
-        <div className="flex h-full flex-col"><div className="flex min-h-14 items-center justify-between border-b border-[var(--admin-border)] px-4"><Dialog.Title className="font-semibold">Điều hướng</Dialog.Title><Dialog.Close asChild><Button variant="ghost" size="icon" aria-label="Đóng điều hướng"><X aria-hidden="true" size={18} /></Button></Dialog.Close></div><AdminSidebar groups={groups} onNavigate={() => setOpen(false)} className="min-h-0 flex-1 border-r-0" /></div>
+      <Dialog.Content id={id} aria-label="Điều hướng Admin" className="inset-y-0 left-0 right-auto top-0 h-dvh max-h-dvh w-[min(20rem,88vw)] max-w-none translate-x-0 translate-y-0 rounded-none border-y-0 border-l-0 border-white/10 bg-[#09090b] p-0 text-white">
+        <div className="flex h-full flex-col"><div className="flex min-h-14 items-center justify-between border-b border-white/10 px-4"><Dialog.Title className="font-semibold text-white">Điều hướng</Dialog.Title><Dialog.Close asChild><Button variant="ghost" size="icon" aria-label="Đóng điều hướng" className="text-white hover:bg-white/10 hover:text-brand-yellow"><X aria-hidden="true" size={18} /></Button></Dialog.Close></div><AdminSidebar groups={groups} onNavigate={() => setOpen(false)} className="min-h-0 flex-1 border-r-0" /></div>
       </Dialog.Content>
     </Dialog.Root>
   </>;

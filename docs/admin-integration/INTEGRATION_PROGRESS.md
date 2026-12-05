@@ -27,6 +27,31 @@ Implementation status: `CONTRACT_ONLY`, `REGISTERED_PLACEHOLDER`, `PARTIALLY_IMP
 
 Complete per-endpoint schema and authorization comparison, per-screen state/action audit, exact flow and phase mappings, test/acceptance reconciliation, skill evidence, and runtime limitation evidence. See `phases/PHASE_00_REPORT.md`. Current report is not a readiness approval.
 
+## P08 R0 update — catalog and business policies
+
+- Added the guarded Admin System service catalog and a URL-tabbed business-policy page for priority tiers and cancellation policies. The legacy `src/admin/` app remains separate and unchanged.
+- Source-audited and connected the 24 Phase 08 IDs: CAT-001–005, CAT-011–020, CAT-026–028, CAT-030–031, CAT-035–038. Inventory rows now identify FE routes/services and `UI_CONNECTED` or `PARTIALLY_CONNECTED`; deployed runtime remains `NOT_TESTED`.
+- Read capabilities are `catalog_pricing_priority.manage` OR `operations.dashboard.read`; every write requires `catalog_pricing_priority.manage`.
+- Financially material activation for priority fees and cancellation policy is blocked by unresolved Backend contract decision D-23. Draft, history and authorized impact preview do not imply activation approval.
+- Backend provenance is the extracted `jobfree-admin-develop` snapshot carrying archive metadata `08983f558bbcf925feaa02e33719ea1cf93d7fc7`; no `.git` directory was present in the extracted snapshot.
+- Build passed for both Vite modes. Automated tests and deployed API/runtime checks were not run. See `phases/PHASE_08_REPORT.md` and the P08 R0 execution handoff for remaining mutation-lifecycle limitations.
+
+## P08 R1 update — safety revision
+
+- Added a module-scoped, immutable, authorization-generation-bound intent registry for catalog writes and lifecycle commands. Uncertain dispatched writes remain blocked in-session; auth replacement clears private payloads, while reload/restart reconciliation remains a known limitation.
+- Fenced list/detail/history/version reads by request revision and current auth generation, cleared displayed rows when authorization scope changes, and removed fallback rendering for failed details.
+- Lifecycle commands now re-read aggregate head and target state before dispatch, keep aggregate `expectedVersion` distinct from target version, and validate exact receipt version/status. RESTORE expects head + 1; other actions expect the selected target version.
+- Aligned service sub-service creation and cancellation-policy fields/enums to inspected Backend DTOs. Money remains string-based; date/time inputs are validated in the business timezone.
+- CAT-014/CAT-019 financial activation remains blocked under D-23. No tests, live API calls, or consequential mutations were run. See `phases/PHASE_08_R1_REPORT.md` for dispositions and validation.
+
+## P08 R2 update — preview and lifecycle safety
+
+- CAT-015/CAT-020 impact previews are usable under their existing manager capability even while D-23 blocks activation. Lifecycle commands now fence resource/version/auth/confirmation state after abortable preflight reads and immediately before dispatch.
+- A dispatched preview with an abort, timeout, network error, or invalid response keeps its in-memory intent unresolved. Backend persists preview records, but the inspected idempotency middleware validates UUID syntax only and offers no replay/reconciliation endpoint.
+- Shared activation checks fail closed on D-23, unknown affected-job count, any warning, mismatched/expired preview, repriced committed work, or changed authorization.
+- Shared Admin System/Admin Data sidebar now uses a dark JobFree treatment and capability-filtered functional groups. Routes and permission checks are unchanged. See `phases/PHASE_08_R2_REPORT.md`.
+- Build, lint, targeted lint, and diff validation are recorded in the R2 report after execution. Automated tests and live API/browser verification were not run.
+
 ## P00-02 R1 update
 
 - Decision boundary: Supabase Auth authenticates; Backend Admin DB owns business roles and effective capabilities.

@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/logo_dark.svg";
 import Container from "../../components/shared/Container";
@@ -11,6 +11,13 @@ const playStoreUrl = import.meta.env.VITE_GOOGLE_PLAY_URL?.trim();
 const playStoreListing = /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+(?:&[^#\s]*)?$/.test(playStoreUrl ?? "")
   ? playStoreUrl
   : undefined;
+
+// Bản APK thử nghiệm trong lúc chờ Google Play. Đặt biến môi trường thành chuỗi rỗng để ẩn,
+// hoặc trỏ sang URL khác. Bản Employer (54 MB) vượt giới hạn 25 MiB/file của Cloudflare nên để ở GitHub Release.
+const demoApks = [
+  { name: "JobFree Đồng hành", audience: "Dành cho người nhận việc", size: "4,7 MB", href: import.meta.env.VITE_WORKER_APK_URL ?? "/downloads/jobfree-worker.apk" },
+  { name: "JobFree Employer", audience: "Dành cho người đăng việc", size: "54 MB", href: import.meta.env.VITE_EMPLOYER_APK_URL ?? "https://github.com/NguyenDucAnhTai/JobFree_Web/releases/download/apk-demo-1.0.0/jobfree-employer.apk" },
+].filter((apk) => apk.href.trim());
 
 export default function DownloadPage({ compact = false }: { compact?: boolean }) {
   return (
@@ -43,6 +50,28 @@ export default function DownloadPage({ compact = false }: { compact?: boolean })
                 <p className="mt-2 text-body-sm text-ink-soft">{compact ? "Đường dẫn tải ứng dụng đang được cập nhật." : "Đăng ký đang chờ đường dẫn tải ứng dụng chính thức."}</p>
               )}
             </div>
+            {demoApks.length > 0 && (
+              <section aria-labelledby="demo-apk-heading" className="mt-4 rounded-xl border border-ink/15 bg-white p-4 sm:max-w-sm sm:p-5">
+                <h2 id="demo-apk-heading" className="font-semibold">Bản thử nghiệm Android (APK)</h2>
+                <p className="mt-1 text-body-sm text-ink-soft">Dùng để trải nghiệm trước khi có bản Google Play. Phiên bản 1.0.0.</p>
+                <ul className="mt-3 space-y-2">
+                  {demoApks.map(({ name, audience, size, href }) => (
+                    <li key={href}>
+                      <a href={href} download className="flex min-h-11 items-center gap-3 rounded-lg border border-ink/15 px-3 py-2 hover:bg-surface-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                        <Download size={18} aria-hidden="true" className="shrink-0" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold">Tải {name}</span>
+                          <span className="block text-xs text-ink-soft">{audience} · APK · {size}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-xs text-ink-muted">
+                  Chỉ dành cho điện thoại Android. Khi cài, máy có thể yêu cầu cho phép cài ứng dụng từ trình duyệt. Khi bản Google Play ra mắt, hãy gỡ bản thử nghiệm trước khi cài lại từ Google Play.
+                </p>
+              </section>
+            )}
             {!compact && <Link to={routes.JOB_CATEGORIES} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
               Xem các nhóm việc <ArrowRight size={17} aria-hidden="true" />
             </Link>}
